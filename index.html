@@ -26,7 +26,8 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:blo
 window.onerror=function(m,u,l,c){try{var d=document.getElementById('err')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'err'}));d.style.cssText='position:fixed;left:8px;bottom:8px;right:8px;background:#fff;color:#c00;font:14px sans-serif;padding:8px;z-index:9;border:2px solid #c00';d.textContent='エラー: '+m+' (行 '+l+':'+c+')';}catch(e){}};
 </script>
 <script>
-{
+(function(){
+'use strict';
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,S=1,GY=0;
 const FONT='"Yusei Magic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
@@ -916,7 +917,7 @@ function frame(ts){
 resize();
 if(document.fonts&&document.fonts.load)document.fonts.load('20px "Yusei Magic"').catch(()=>{});
 requestAnimationFrame(frame);
-}
+})();
 </script>
 </body>
 </html>
