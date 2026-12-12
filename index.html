@@ -23,6 +23,9 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:blo
 <canvas id="c"></canvas>
 <button id="snd" aria-label="おと オン・オフ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wv" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="mx" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
 <script>
+window.onerror=function(m,u,l,c){try{var d=document.getElementById('err')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'err'}));d.style.cssText='position:fixed;left:8px;bottom:8px;right:8px;background:#fff;color:#c00;font:14px sans-serif;padding:8px;z-index:9;border:2px solid #c00';d.textContent='エラー: '+m+' (行 '+l+':'+c+')';}catch(e){}};
+</script>
+<script>
 {
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,S=1,GY=0;
@@ -64,7 +67,7 @@ function ell(cx,cy,rx,ry,col,seed,lw=2.4,rot=0,n=14){
 function ln(pts,col,w,seed){
   ctx.strokeStyle=FL?FL:col;
   for(let pass=0;pass<2;pass++){
-    ctx.lineWidth=pass?w*.55:w;ctx.globalAlpha*=pass?.6:1;
+    ctx.lineWidth=pass?w*.55:w;ctx.globalAlpha*=pass? 0.6:1;
     ctx.beginPath();
     for(let i=0;i<pts.length;i++){const x=pts[i][0]+jit(seed+pass,i)*J*1.2+pass*.6,y=pts[i][1]+jit(seed+pass,i+30)*J*1.2+pass*.4;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
     ctx.stroke();if(pass)ctx.globalAlpha/=.6;
@@ -270,7 +273,7 @@ function updateWalkers(dt){
         w.slideV=Math.min(w.slideV+700*S*sn*dt,460*S);
         if(!w.sliding){w.sliding=true;SFX.slide();if(R()<.55&&!w.say)say(w,w.type==='dwarf'?pick(['わーい！','すべる～！','ひゃっほー！']):pick(['！！','わわっ']),1.2)}
       }else if(w.on){w.slideV=Math.max(0,w.slideV-520*S*dt);if(w.slideV<=1)w.sliding=false}
-      dx=Math.max(w.sp*S*(w.soot>0?.5:1),w.slideV)*dt;
+      dx=Math.max(w.sp*S*(w.soot>0? 0.5:1),w.slideV)*dt;
       if(!w.on&&w.climbJ)dx*=1.9;
       if(!w.on&&w.bounce)dx*=1.6;
       if(w.type==='rabbit'&&w.on&&!w.sliding){w.hop+=dt*1.6;if(w.hop>1){w.hop=0;w.vy=-150*S;w.on=false;w.y-=1}}
@@ -310,7 +313,7 @@ function updateWalkers(dt){
     const step=w.H*.22;
     if(w.vy>=0){
       const yB=w.on?w.y+step+Math.abs(dx)*2.6:w.y+w.vy*dt+1;let s=support(w.x,w.y-step,yB),onL=SUP_LINE,sl=SUP_SL,und=null,bm=SUP_B;
-      if(w.type==='dwarf')for(const o of walkers){if(o===w||o.under===w||Math.abs(o.x-w.x)>o.W*(o.type==='dwarf'?.65:.5))continue;if(o.type==='turtle'&&o.anim==='hide')continue;const hy=topOf(o);if(hy>=w.y-step&&hy<=yB&&(s===null||hy<s)){s=hy;und=o;onL=false;sl=0;bm=null}}
+      if(w.type==='dwarf')for(const o of walkers){if(o===w||o.under===w||Math.abs(o.x-w.x)>o.W*(o.type==='dwarf'? 0.65:.5))continue;if(o.type==='turtle'&&o.anim==='hide')continue;const hy=topOf(o);if(hy>=w.y-step&&hy<=yB&&(s===null||hy<s)){s=hy;und=o;onL=false;sl=0;bm=null}}
       w.under=und;
       if(s!==null&&bm&&!(w.bcd>0)){ // キノコで ぴょーん
         w.y=s-2;w.vy=-rr(820,1000)*S;w.on=false;w.bcd=.25;w.climbJ=false;w.stackJ=null;w.bounce=true;w.anim=null;
@@ -503,7 +506,7 @@ function updateBirds(dt){
       if(R()<dt*.6){const a=Math.atan2(b.cv.y,b.cv.x)+rr(-.7,.7);b.cv={x:Math.cos(a)*BS,y:Math.sin(a)*BS}}
       if(b.y<24*S&&b.cv.y<0)b.cv.y*=-1;if(b.y>GY-34*S&&b.cv.y>0)b.cv.y*=-1;
       vx=b.cv.x;vy=b.cv.y}
-    else{vx=b.vx*(b.soot>0?.5:1);vy=(b.by+Math.sin(now*1.3+b.seed)*14*S-b.y)*3}
+    else{vx=b.vx*(b.soot>0? 0.5:1);vy=(b.by+Math.sin(now*1.3+b.seed)*14*S-b.y)*3}
     const sp=Math.hypot(vx,vy)||1,look=12*S*b.k/S,lx=b.x+vx/sp*(sp*dt+look),ly=b.y+vy/sp*(sp*dt+look);
     const hs=birdHit(b.x,b.y,lx,ly);
     if(hs){
@@ -596,7 +599,7 @@ function strike(c){
   for(const p of plants)if(Math.abs(p.x-c.x)<span&&p.g>.3&&p.state!=='burn'){cand.push(p);cand.push(p)}
   for(const b of birds)if(Math.abs(b.x-c.x)<span&&b.y>c.y+c.r&&b.shock<=0)cand.push(b);
   let tx,ty,tgt=null;
-  if(cand.length&&R()<.75){tgt=pick(cand);tx=tgt.x;ty=tgt.plant?tgt.topY:tgt.y-(tgt.H||20)*(tgt.vy!==undefined&&tgt.type?.5:0)}else{tx=c.x+rr(-span,span);ty=GY}
+  if(cand.length&&R()<.75){tgt=pick(cand);tx=tgt.x;ty=tgt.plant?tgt.topY:tgt.y-(tgt.H||20)*(tgt.vy!==undefined&&tgt.type? 0.5:0)}else{tx=c.x+rr(-span,span);ty=GY}
   const sx=c.x+rr(-c.r,c.r)*.5,sy=c.y+c.r*.6,pts=[[sx,sy]],n=9;
   for(let i=1;i<n;i++){const t=i/n;pts.push([sx+(tx-sx)*t+rr(-18,18)*S,sy+(ty-sy)*t])}
   pts.push([tx,ty]);
@@ -697,7 +700,7 @@ function updatePlants(dt){
     if(p.squash>0)p.squash-=dt;
     p.wet=rainingAt(p.x);
     if(p.state==='grow'){p.g=Math.min(1,p.g+dt/p.growT*(p.boost>0?4:p.wet?2.5:1));if(p.g>=1)p.state='adult'}
-    else if(p.state==='adult'){p.age+=dt*(p.boost>0?.5:1);if(p.age>p.life){p.state='wither';p.wt=0}}
+    else if(p.state==='adult'){p.age+=dt*(p.boost>0? 0.5:1);if(p.age>p.life){p.state='wither';p.wt=0}}
     else if(p.state==='wither'){p.wt+=dt;
       if(R()<dt*(p.type==='tree'?7:p.type==='vine'?5:2)){const ly=p.type==='tree'?p.cy+rr(-.3,.4)*p.R:rr(p.topY,GY-10*S);parts.push({x:p.x+rr(-1,1)*(p.type==='tree'?p.R:26*S),y:ly,vx:rr(-12,12)*S,vy:rr(28,48)*S,life:9,max:9,type:'leaf',col:pick(['#d98a2b','#c9a13a','#b8662e','#e3b64a']),sz:rr(4,6.5)*S,rot:R()*6,ph:R()*6,off:rr(4,30)*S})}
       if(!p.fruit&&p.wt>.6)p.fruit={hang:true};
@@ -785,7 +788,7 @@ function drawLines(){
   ctx.lineCap='round';ctx.lineJoin='round';
   for(const l of lines){const a=lineA(l);if(a<=0)continue;const p=l.pts;
     for(let pass=0;pass<2;pass++){
-      ctx.globalAlpha=a*(pass?.55:.95);ctx.strokeStyle=pass?'#ffffff':'#f4f6fb';ctx.lineWidth=(pass?4.5:10)*S;
+      ctx.globalAlpha=a*(pass? 0.55:.95);ctx.strokeStyle=pass?'#ffffff':'#f4f6fb';ctx.lineWidth=(pass?4.5:10)*S;
       ctx.beginPath();
       if(p.length===1){ctx.arc(p[0].x,p[0].y,.5,0,7)}
       for(let i=0;i<p.length;i++){const x=p[i].x+jit(l.seed+pass,i)*1.6+pass*1.5,y=p[i].y+jit(l.seed+pass,i+99)*1.6+pass;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
