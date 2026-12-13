@@ -18,6 +18,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:blo
 #snd svg{width:30px;height:30px}
 #nm{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(20,30,60,.55);display:flex;align-items:center;justify-content:center;z-index:5}
 #nm[hidden]{display:none}
+#nm,#nm *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:manipulation}
 #nmf{background:#fffdf6;color:#2b2b36;border:3px solid #3a3a46;border-radius:18px;padding:20px 22px;width:90%;max-width:440px;font-family:"Yusei Magic","Hiragino Maru Gothic ProN",sans-serif}
 #nmf .t{font-size:22px;margin:0 0 6px}#nmf .s{font-size:14px;margin:0 0 10px;line-height:1.5}
 #nmi{font-size:20px;width:100%;box-sizing:border-box;padding:10px;border:2px solid #3a3a46;border-radius:10px;margin:4px 0 14px;font-family:inherit}
@@ -1237,7 +1238,7 @@ function endStroke(e){
 }
 cv.addEventListener('pointerup',endStroke);cv.addEventListener('pointercancel',endStroke);
 document.addEventListener('gesturestart',e=>e.preventDefault());
-document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('#nm'))return;e.preventDefault()},{passive:false});
 
 /* ---------- ループ ---------- */
 let dprCap=2,perfT=0,perfN=0,shake=0,flash=0,spawnT=0,birdT=2,cloudT=4,fluffT=5,last=0;
