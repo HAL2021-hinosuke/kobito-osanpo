@@ -421,7 +421,10 @@ const D={
     if(a==='hat')hatY=-Math.sin(t/w.dur*Math.PI)*46;
     if(a==='wave')arm=1;
     const s=w.seed;
-    ln([[-3,-9],[-3+sw,0]],'#5a3b22',3.4,s+1);ln([[3,-9],[3-sw,0]],'#5a3b22',3.4,s+2);
+    const sit=w.sliding&&w.on&&!a&&!w.riding;
+    if(sit){ln([[-3,-4],[8,-5],[17,-7]],'#5a3b22',3.4,s+1);ln([[2,-3],[11,-3],[19,-4]],'#5a3b22',3.4,s+2);
+      ell(18,-7,3,2.2,'#3a2a1a',s+11,0);ell(20,-4,3,2.2,'#3a2a1a',s+12,0);ctx.save();ctx.translate(-1,5);ctx.rotate(-.28)}
+    else{ln([[-3,-9],[-3+sw,0]],'#5a3b22',3.4,s+1);ln([[3,-9],[3-sw,0]],'#5a3b22',3.4,s+2)}
     shape([[-9,-6],[9,-6],[7,-23],[-7,-23]],w.tunic,s+3);
     ln([[-6,-19],[-10-sw*.4,-10]],w.skin,3.4,s+4);
     if(a==='pose'){const p=w.pose;if(p==='v'){ln([[-6,-19],[-12,-33]],w.skin,3.4,s+4);ln([[6,-19],[12,-33]],w.skin,3.4,s+5)}else if(p==='one'){ln([[-6,-19],[-11,-12]],w.skin,3.4,s+4);ln([[6,-19],[9,-36]],w.skin,3.4,s+5)}else{ln([[-6,-19],[-15,-20]],w.skin,3.4,s+4);ln([[6,-19],[15,-20]],w.skin,3.4,s+5)}}
@@ -437,6 +440,7 @@ const D={
     const hp=w.carry?-41:-58;
     shape([[-10,-35+hatY],[11,-35+hatY],[4+Math.sin(w.walk*.5)*1.5,hp+hatY]],w.hat,s+8);
     dot(4+Math.sin(w.walk*.5)*1.5,hp+hatY,2.2,'#fff');
+    if(sit)ctx.restore();
   },
   dog(w){
     const t=w.at,s=w.seed,sw=w.moving?Math.sin(w.walk)*6:0,wag=Math.sin(now*(w.anim?30:9))*.5;
