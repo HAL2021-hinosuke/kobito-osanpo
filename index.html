@@ -129,18 +129,63 @@ function tone(f1,f2,dur,type='sine',vol=.2,delay=0){
 function noise(dur,freq,vol,delay=0){
   if(!AC)return;try{const t=AC.currentTime+delay,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+dur+.05)}catch(e){}
 }
+/* --- いきものの こえ（フォルマント合成） --- */
+let distC=null;
+function distCurve(){if(distC)return distC;const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*3)}return distC=c}
+function env(g,t,a,h,r,v){g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+a+h);g.gain.exponentialRampToValueAtTime(0.0001,t+a+h+r)}
+function bp(f,q){const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;return b}
+// 声：源（ノコギリ波）→ フォルマント2〜3本 → 出力
+function voiceSrc(t,dur,f0s,forms,vol,opt){
+  opt=opt||{};const o=AC.createOscillator();o.type=opt.wave||'sawtooth';
+  o.frequency.setValueAtTime(f0s[0][1],t);for(const [dt,f] of f0s)o.frequency.linearRampToValueAtTime(f,t+dt);
+  if(opt.vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=opt.vib[0];lg.gain.value=opt.vib[1];l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
+  const out=AC.createGain();env(out,t,opt.a||.02,dur*.55,dur*.45,vol);
+  let src=o;if(opt.dist){const ws=AC.createWaveShaper();ws.curve=distCurve();o.connect(ws);src=ws}
+  for(const fm of forms){const b=bp(fm[0][1],fm[2]||6);for(const [dt,f] of fm[0].length?[[0,fm[0][1]]]:[])b.frequency.setValueAtTime(f,t+dt);
+    if(fm[3])for(const [dt,f] of fm[3])b.frequency.linearRampToValueAtTime(f,t+dt);
+    const g=AC.createGain();g.gain.value=fm[1];src.connect(b).connect(g).connect(out)}
+  out.connect(master);o.start(t);o.stop(t+dur+.1);
+}
+function nz(t,dur,type,f,q,vol,a,sweep){const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;b.type=type;b.frequency.setValueAtTime(f,t);if(sweep)b.frequency.exponentialRampToValueAtTime(sweep,t+dur);b.Q.value=q;env(g,t,a||.005,dur*.3,dur*.7,vol);s.connect(b).connect(g).connect(master);s.start(t,Math.random());s.stop(t+dur+.1)}
+const V={a:[850,1250],i:[350,2600],u:[380,1500],e:[560,2100],o:[560,950],n:[280,1600]};
+const KANA={a:'あかさたなはまやらわがざだばぱぁゃアカサタナハマヤラワガザダバパァャ',i:'いきしちにひみりぎじぢびぴぃイキシチニヒミリギジヂビピィ',u:'うくすつぬふむゆるぐずづぶぷぅゅっウクスツヌフムユルグズヅブプゥュッ',e:'えけせてねへめれげぜでべぺぇエケセテネヘメレゲゼデベペェ',o:'おこそとのほもよろをごぞどぼぽぉょオコソトノホモヨロヲゴゾドボポォョ',n:'んン'};
+function vowels(txt){const r=[];for(const ch of txt){if(ch==='ー'||ch==='～'||ch==='~'){if(r.length)r[r.length-1].len+=1;continue}for(const k in KANA)if(KANA[k].indexOf(ch)>=0){r.push({v:k,len:1});break}if(r.length>=9)break}return r.length?r:[{v:'a',len:1},{v:'i',len:1}]}
+function speak(txt,pitch){
+  if(!AC||muted)return;try{
+  const sy=vowels(txt),t0=AC.currentTime+.01,unit=.085,exc=/[！!]/.test(txt),q=/[？?]/.test(txt);
+  let t=t0;const base=380*pitch;
+  for(let i=0;i<sy.length;i++){const s=sy[i],d=unit*s.len,F=V[s.v],last=i===sy.length-1;
+    const f0=base*(1+(exc?.25:0)*(i/sy.length))*(last&&q?1.3:1)*(.96+R()*.08);
+    voiceSrc(t,d,[[0,f0],[d,f0*(last&&exc?1.15:last&&q?1.25:.97)]],[[[0,F[0]*1.25],1,7],[[0,F[1]*1.25],.55,9],[[0,3300],.12,6]],s.v==='n'?.07:.16,{a:.012,vib:[7,f0*.02]});
+    t+=d+.012}
+  }catch(e){}
+}
 const SFX={
-  dwarf(){const f=rr(600,900);tone(f,f*1.6,.12,'sine',.18);tone(f*1.6,f*1.2,.12,'sine',.12,.11)},
-  dog(){tone(520,300,.09,'square',.07);tone(520,300,.09,'square',.07,.18)},
-  cat(){tone(600,950,.25,'triangle',.16);tone(950,520,.35,'triangle',.14,.24)},
-  rabbit(){tone(380,1700,.3,'sine',.18)},
-  elephant(){tone(280,520,.7,'sawtooth',.09);tone(285,530,.7,'sawtooth',.06)},
-  trex(){noise(.9,500,.45);tone(130,55,.9,'sawtooth',.16)},
-  brachio(){tone(200,700,.9,'triangle',.16)},
-  turtle(){tone(320,240,.12,'sine',.12)},
+  dwarf(){},
+  dog(){if(!AC)return;try{const t=AC.currentTime;for(const d of[0,.22]){ // ワン
+    voiceSrc(t+d,.16,[[0,520],[.03,600],[.16,300]],[[[0,700],1,4],[[0,1400],.6,5],[[0,2600],.2,4]],.35,{a:.004,dist:1});
+    nz(t+d,.09,'bandpass',1200,1.2,.25,.002)}}catch(e){}},
+  cat(){if(!AC)return;try{const t=AC.currentTime,d=.85; // ニャーオ
+    voiceSrc(t,d,[[0,480],[.25,720],[.6,620],[d,420]],[[[0,350],1,6,[[.15,700],[.5,900],[d,600]]],[[0,1200],.7,7,[[.15,2300],[.45,1900],[d,1000]]],[[0,3200],.15,5]],.22,{a:.06,vib:[6,12]})}catch(e){}},
+  rabbit(){if(!AC)return;try{const t=AC.currentTime; // プッ プッ（鼻）と 足ドン
+    nz(t,.05,'bandpass',2600,3,.18,.002);nz(t+.12,.05,'bandpass',2800,3,.15,.002);
+    const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(140,t+.25);o.frequency.exponentialRampToValueAtTime(45,t+.4);env(g,t+.25,.003,.02,.15,.5);o.connect(g).connect(master);o.start(t+.25);o.stop(t+.5)}catch(e){}},
+  elephant(){if(!AC)return;try{const t=AC.currentTime,d=1.1; // パオーン（トランペット）
+    voiceSrc(t,d,[[0,380],[.12,560],[.5,620],[d,470]],[[[0,1100],1,2.5],[[0,2300],.6,4],[[0,600],.4,3]],.3,{a:.05,vib:[22,28],dist:1});
+    nz(t,d,'bandpass',1800,1.5,.08,.05)}catch(e){}},
+  trex(){if(!AC)return;try{const t=AC.currentTime,d=1.5; // ガオーッ（うなり）
+    const o=AC.createOscillator(),am=AC.createOscillator(),ag=AC.createGain(),g=AC.createGain(),ws=AC.createWaveShaper(),lp=AC.createBiquadFilter();
+    o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.linearRampToValueAtTime(140,t+.3);o.frequency.linearRampToValueAtTime(60,t+d);
+    am.frequency.value=28;ag.gain.value=.5;am.connect(ag).connect(g.gain);ws.curve=distCurve();
+    lp.type='lowpass';lp.frequency.setValueAtTime(500,t);lp.frequency.linearRampToValueAtTime(1400,t+.3);lp.frequency.exponentialRampToValueAtTime(300,t+d);
+    env(g,t,.08,d*.5,d*.5,.55);o.connect(ws).connect(lp).connect(g).connect(master);o.start(t);am.start(t);o.stop(t+d+.1);am.stop(t+d+.1);
+    nz(t,d,'lowpass',900,.7,.45,.08,200);nz(t,d*.6,'bandpass',600,2,.25,.05)}catch(e){}},
+  brachio(){if(!AC)return;try{const t=AC.currentTime,d=1.8; // ブォォ～ン（低いうなり）
+    voiceSrc(t,d,[[0,95],[.6,120],[d,85]],[[[0,320],1,5,[[.6,500],[d,300]]],[[0,800],.4,6]],.35,{a:.25,vib:[4,3],wave:'sawtooth'})}catch(e){}},
+  turtle(){if(!AC)return;try{nz(AC.currentTime,.45,'highpass',3500,.7,.12,.03)}catch(e){}},
   pop(){tone(400,900,.12,'sine',.18)},
-  bird(){tone(2100,2700,.07,'sine',.12);tone(2300,2900,.07,'sine',.1,.1)},
-  thunder(){noise(2.2,260,.7);noise(.25,3000,.25)},
+  bird(){if(!AC)return;try{const t=AC.currentTime,f=rr(2800,3600);for(let i=0;i<3;i++){const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.11;o.type='sine';o.frequency.setValueAtTime(f*.8,s);o.frequency.exponentialRampToValueAtTime(f*1.35,s+.03);o.frequency.exponentialRampToValueAtTime(f*.9,s+.07);env(g,s,.005,.03,.04,.14);o.connect(g).connect(master);o.start(s);o.stop(s+.1)}}catch(e){}},
+  thunder(){if(!AC)return;try{const t=AC.currentTime;nz(t,.3,'highpass',1500,.7,.35,.002);nz(t,2.6,'lowpass',400,.8,.8,.02,80);nz(t+.15,1.8,'lowpass',180,.8,.6,.1,60)}catch(e){}},
   hop(){tone(300,620,.1,'sine',.08)},
   slide(){tone(1100,420,.5,'sine',.09)},
   bonk(){tone(220,140,.12,'triangle',.14)},
@@ -214,7 +259,7 @@ const BACK={dwarf:40,dog:24,cat:23,rabbit:24,elephant:48,trex:50,brachio:41,turt
 const topOf=o=>o.y-BACK[o.type]*o.k;
 function newWalker(type,x){
   const K=KINDS[type],size=type==='dwarf'?rr(.88,1.1):1;
-  const w={type,x,y:GY,vy:0,on:true,sp:rr(K.sp[0],K.sp[1]),size,seed:R()*1000,walk:R()*6,anim:null,at:0,dur:0,say:null,sayT:0,shock:0,soot:0,blockT:0,wallB:false,moving:true,hop:R(),umb:pick(HAT),slideV:0,sliding:false,jcd:0,jn:0,jx:0,rest:0,onLine:false,slope:0,climbJ:false,rideT:0,riding:false,bcd:0,trick:null,tt:0,bounce:false,pose:'v',under:null,carry:null,stackJ:null,sjv:0,waitT:0,stackCD:0,fdx:0};
+  const w={type,x,y:GY,vy:0,on:true,sp:rr(K.sp[0],K.sp[1]),size,seed:R()*1000,walk:R()*6,anim:null,at:0,dur:0,say:null,sayT:0,shock:0,soot:0,blockT:0,wallB:false,moving:true,hop:R(),umb:pick(HAT),slideV:0,sliding:false,jcd:0,jn:0,jx:0,rest:0,onLine:false,slope:0,climbJ:false,pitch:rr(1,1.45),rideT:0,riding:false,bcd:0,trick:null,tt:0,bounce:false,pose:'v',under:null,carry:null,stackJ:null,sjv:0,waitT:0,stackCD:0,fdx:0};
   if(type==='dwarf'){w.hat=pick(HAT);w.tunic=pick(TUNIC);w.skin=pick(SKIN);w.beard=R()<.35}
   if(type==='dog')w.col=pick(['#b9773d','#e0c08a','#8a5a32','#f1efe8']);
   if(type==='cat')w.col=pick(['#f0963a','#9a9aa6','#3b3b44','#f3ede2']);
@@ -238,7 +283,7 @@ function react(w){
       w.dur={jump:.9,spin:.7,hat:1.1,fall:1.4,wave:1.2,dance:1.4}[a];
       if(a==='jump'&&w.on){w.vy=-330*S;w.on=false;w.y-=1}
       say(w,{jump:'わーい！',spin:'くるくる～',hat:'ぼうしが！',fall:'いてて…',wave:'やあ！',dance:'ランラン♪'}[a]);
-      SFX.dwarf();break}
+      speak(w.say||'わーい',w.pitch);break}
     case 'dog':w.anim='bark';w.dur=1.1;w.j2=false;if(w.on){w.vy=-260*S;w.on=false;w.y-=1}say(w,'ワンワン！');SFX.dog();break;
     case 'cat':w.anim='stretch';w.dur=1.6;say(w,'ニャ～ン♪');SFX.cat();for(let i=0;i<4;i++)parts.push({x:w.x+rr(-10,10)*S,y:w.y-w.H,vx:rr(-20,20),vy:rr(-60,-30),life:1.6,max:1.6,type:'heart',col:'#ff5f8f',sz:rr(7,11)*S});break;
     case 'rabbit':w.anim='hop';w.dur=1.2;if(w.on){w.vy=-520*S;w.on=false;w.y-=1}say(w,'ぴょーん！');SFX.rabbit();break;
