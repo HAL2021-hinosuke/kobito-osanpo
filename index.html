@@ -566,7 +566,7 @@ function updateBirds(dt){
       b.wander=Math.max(b.wander,rr(2.5,4));
       if(!b.say&&R()<.25)say(b,pick(['ピッ！','おっと','ピィ']),.9);
     }else{b.x+=vx*dt;b.y+=vy*dt}
-    if(!wand&&b.soot<=0&&b.x>40&&b.x<W-40&&seeds.length<8&&R()<dt*.025){seeds.push({kind:'poop',x:b.x-b.dir*10*S,y:b.y+6*S,vx:b.vx*.3,vy:0,air:true,t:0,wait:rr(5,9),will:true,ptype:pick(['tree','tree','flower','vine','mushroom']),fade:0});if(!b.say&&R()<.5)say(b,'ポトッ',.9)}
+    if(!wand&&b.soot<=0&&b.x>40&&b.x<W-40&&seeds.length<14&&R()<dt*.08){seeds.push({kind:'poop',x:b.x-b.dir*10*S,y:b.y+6*S,vx:b.vx*.3,vy:0,air:true,t:0,wait:rr(5,9),will:true,ptype:pick(['tree','tree','flower','vine','mushroom']),fade:0});if(!b.say&&R()<.5)say(b,'ポトッ',.9)}
     if(b.cv&&wand&&Math.abs(b.cv.x)>1)b.dir=b.cv.x>0?1:-1;
     if(!b.cage&&b.wander<=0&&b.cv){b.dir=b.cv.x>=0?1:-1;b.vx=b.dir*rr(55,85)*S;b.by=clamp(b.y,H*.08,GY-70*S);b.cv=null}
     if(b.cage&&!b.say&&R()<dt*.2)say(b,pick(['でられない～','ピヨ？','だして～']),1.2);
