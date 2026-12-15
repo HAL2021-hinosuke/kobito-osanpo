@@ -122,10 +122,14 @@ function crayFill(g,x0,y0,w,h,lc,dc,inside,dens=1){
 
 /* ---------- おと ---------- */
 let AC=null,master=null,rainG=null,noiseBuf=null,muted=false;
+let acStale=false;
 function audio(){
+  if(AC&&acStale){try{AC.close()}catch(e){}AC=null}
+  acStale=false;
   if(AC){if(AC.state==='closed'||AC.state==='interrupted'){try{AC.close()}catch(e){}AC=null}else{if(AC.state!=='running'){try{AC.resume()}catch(e){}}return}}
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
+    AC.onstatechange=()=>{if(AC&&AC.state==='interrupted')acStale=true};
     try{const sb=AC.createBufferSource();sb.buffer=AC.createBuffer(1,1,22050);sb.connect(AC.destination);sb.start(0)}catch(e){}
     master=AC.createGain();master.gain.value=muted?0:.55;master.connect(AC.destination);
     noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -222,8 +226,10 @@ const SFX={
   sun(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.25,'triangle',.11,i*.09))},
   zap(){tone(90,90,.6,'square',.05);noise(.4,4000,.12)},
 };
-document.addEventListener('visibilitychange',()=>{if(!AC)return;try{if(document.hidden)AC.suspend();}catch(e){}});
-window.addEventListener('pageshow',()=>{if(AC&&AC.state!=='running'){try{AC.close()}catch(e){}AC=null}});
+// スリープ・画面切り替えから戻ると、古いiPadでは音の仕組みが「動いているのに無音」になることがある → 次にさわった時に作り直す
+const markStale=()=>{if(AC)acStale=true};
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){try{AC.suspend()}catch(e){}}markStale()});
+window.addEventListener('pageshow',markStale);window.addEventListener('focus',markStale);window.addEventListener('blur',markStale);
 document.addEventListener('touchend',()=>audio(),{passive:true});
 const snd=document.getElementById('snd');
 snd.addEventListener('click',()=>{if(lpFired){lpFired=false;return}muted=!muted;audio();if(master)master.gain.value=muted?0:.55;document.getElementById('wv').style.display=muted?'none':'';document.getElementById('mx').style.display=muted?'':'none'});
