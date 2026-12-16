@@ -173,6 +173,31 @@ function speak(txt,pitch){
     t+=d+.012}
   }catch(e){}
 }
+/* 怪獣ごとの鳴き声（0:ドシンゴンは kroar0 の低いうなり） */
+const KV=[null,
+  v=>{if(!AC)return;const t=AC.currentTime,d=.9+v*.9; // ツノドン：ブモォォー（牛のような低い吠え声）＋鼻息
+    nz(t,.25,'bandpass',900,1.2,.35*v,.01);
+    voiceSrc(t+.15,d,[[0,95],[.25,135],[d*.7,120],[d,80]],[[[0,500],1,4,[[.3,650],[d,420]]],[[0,900],.6,5,[[.3,1050],[d,800]]],[[0,2400],.15,4]],.42*v,{a:.08,vib:[5,6],dist:1})},
+  v=>{if(!AC)return;const t=AC.currentTime,d=1+v*.6; // タコタコン：ボコボコ…ブワァ（泡と揺れる声）
+    for(let i=0;i<9;i++){const s2=t+i*.09+Math.random()*.03,f=rr(180,520),o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,s2);o.frequency.exponentialRampToValueAtTime(f*2.6,s2+.06);env(g,s2,.004,.02,.05,.22*v);o.connect(g).connect(master);o.start(s2);o.stop(s2+.1)}
+    voiceSrc(t+.6,d,[[0,150],[d*.5,210],[d,120]],[[[0,450],1,3,[[d*.5,800],[d,350]]],[[0,1100],.4,4]],.32*v,{a:.1,vib:[9,40]})},
+  v=>{if(!AC)return;const t=AC.currentTime,d=.7+v*.6; // ハサミガニ：カチカチ…ギギギィ（はさみの音ときしむ声）
+    for(let i=0;i<10;i++)nz(t+i*.075,.03,'bandpass',rr(2800,4200),6,.45*v,.001);
+    const o=AC.createOscillator(),am=AC.createOscillator(),ag=AC.createGain(),g=AC.createGain(),hp=AC.createBiquadFilter(),s2=t+.75;
+    o.type='sawtooth';o.frequency.setValueAtTime(520,s2);o.frequency.linearRampToValueAtTime(760,s2+d*.4);o.frequency.linearRampToValueAtTime(430,s2+d);
+    am.frequency.value=38;ag.gain.value=.6;am.connect(ag).connect(g.gain);hp.type='highpass';hp.frequency.value=600;
+    env(g,s2,.03,d*.6,d*.4,.18*v);o.connect(hp).connect(g).connect(master);o.start(s2);am.start(s2);o.stop(s2+d+.1);am.stop(s2+d+.1)},
+  v=>{if(!AC)return;const t=AC.currentTime,d=.9+v*.5; // ドリルモグ：ギュイーン…ヂヂッ（ドリルの回転と鳴き声）
+    const o=AC.createOscillator(),am=AC.createOscillator(),ag=AC.createGain(),g=AC.createGain(),lp=AC.createBiquadFilter(),ws=AC.createWaveShaper();
+    o.type='sawtooth';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(900,t+d*.7);o.frequency.exponentialRampToValueAtTime(600,t+d);
+    am.frequency.setValueAtTime(30,t);am.frequency.linearRampToValueAtTime(90,t+d);ag.gain.value=.5;am.connect(ag).connect(g.gain);
+    lp.type='lowpass';lp.frequency.value=2500;ws.curve=distCurve();env(g,t,.05,d*.7,d*.3,.22*v);
+    o.connect(ws).connect(lp).connect(g).connect(master);o.start(t);am.start(t);o.stop(t+d+.1);am.stop(t+d+.1);
+    for(let i=0;i<3;i++){const s2=t+d+.05+i*.13;tone(1300+i*150,1700+i*150,.09,'square',.06*v,s2-AC.currentTime)}},
+  v=>{if(!AC)return;const t=AC.currentTime,d=.8+v*.8; // パタパタドリ：キエェェーッ（甲高い叫び）＋羽ばたき
+    voiceSrc(t,d,[[0,780],[d*.3,1150],[d*.8,980],[d,640]],[[[0,1300],1,5,[[d*.3,1600],[d,1100]]],[[0,2900],.6,6,[[d*.3,3300],[d,2500]]],[[0,600],.3,3]],.3*v,{a:.03,vib:[11,40],dist:1});
+    for(let i=0;i<4;i++)nz(t+d+.05+i*.18,.12,'lowpass',500,.8,.35*v,.02)},
+];
 const SFX={
   dwarf(){},
   dog(){if(!AC)return;try{const t=AC.currentTime;for(const d of[0,.22]){ // ワン
@@ -199,7 +224,8 @@ const SFX={
   pop(){tone(400,900,.12,'sine',.18)},
   rumble(){if(!AC)return;try{nz(AC.currentTime,2.6,'lowpass',120,.7,.8,.4,50)}catch(e){}},
   stomp(){if(!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(35,t+.35);env(g,t,.005,.05,.35,.7);o.connect(g).connect(master);o.start(t);o.stop(t+.5);nz(t,.3,'lowpass',300,.7,.4,.005)}catch(e){}},
-  kroar(v){if(!AC)return;v=v||1;try{const t=AC.currentTime,d=1.2+v*.8;
+  kroar(v){const i=(typeof ev!=='undefined'&&ev.k)?ev.k.i:0;if(i>0&&KV[i]){try{KV[i](v||1)}catch(e){}return}SFX.kroar0(v)},
+  kroar0(v){if(!AC)return;v=v||1;try{const t=AC.currentTime,d=1.2+v*.8;
     const o=AC.createOscillator(),am=AC.createOscillator(),ag=AC.createGain(),g=AC.createGain(),ws=AC.createWaveShaper(),lp=AC.createBiquadFilter();
     o.type='sawtooth';o.frequency.setValueAtTime(60,t);o.frequency.linearRampToValueAtTime(95,t+.35);o.frequency.linearRampToValueAtTime(40,t+d);
     am.frequency.value=22;ag.gain.value=.5;am.connect(ag).connect(g.gain);ws.curve=distCurve();
