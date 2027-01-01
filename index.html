@@ -48,9 +48,11 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:blo
 #fgo{transition:opacity .3s}#fgo.wait{opacity:.15}
 #flist,#fend{inset:0;background:rgba(30,40,60,.55);display:flex;align-items:center;justify-content:center}
 #flist .in,#fend .in{background:#fffdf5;border:4px solid #3a3a46;border-radius:26px;padding:16px 20px;width:min(760px,92%);max-height:86%;overflow:auto;text-align:center}
+#flist .in,#fend .in{touch-action:pan-y;-webkit-overflow-scrolling:touch}
 #flist h2,#fend h2{margin:4px 0 10px;font-size:32px}
 #fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.fz{border:2px solid #cfc8b4;border-radius:14px;padding:6px;background:#fff}#fgrid .fz canvas{position:static;display:block;width:100%;height:auto;inset:auto;touch-action:auto}.fz p{margin:2px 0;font-size:20px}.fz small{font-size:14px;color:#777}.fz.no{background:#eeeae0}
+.fz{border:2px solid #cfc8b4;border-radius:14px;padding:6px;background:#fff}#fgrid .th{display:block;width:100%;height:84px;object-fit:contain}#fgrid .no .th{filter:brightness(0);opacity:.72}
+#fgrid .fz canvas{position:static;display:block;width:100%;height:auto;inset:auto;touch-action:auto}.fz p{margin:2px 0;font-size:20px}.fz small{font-size:14px;color:#777}.fz.no{background:#eeeae0}
 #fendp{font-size:26px}#fendl{list-style:none;padding:0;font-size:22px;margin:6px 0}
 #fwipe{position:fixed;z-index:8;border-radius:50%;transform:translate(-50%,-50%);background:#2f7fa0;display:none;pointer-events:none}
 #fwtxt{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;color:#fff;font:bold 46px "Yusei Magic","Hiragino Maru Gothic ProN",sans-serif;text-shadow:0 3px 0 #1d4a60;pointer-events:none}
@@ -66,7 +68,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:blo
 <div id="fcard" class="fhud" hidden><div id="fnew">はじめて！</div><p class="t">つれた！</p><p id="fname"></p>
 <table><tr><td>すんでいる ところ</td><td id="fhab"></td></tr><tr><td>おおきさ</td><td id="fsize"></td></tr><tr><td>おもさ</td><td id="fwt"></td></tr></table>
 <button id="fgo" class="fbtn">つりを つづける（＋10びょう）</button></div>
-<div id="flist" class="fhud" hidden><div class="in"><h2>つれた さかな ずかん</h2><div id="fgrid"></div><button id="fclose" class="fbtn">とじる</button></div></div>
+<div id="flist" class="fhud" hidden><div class="in"><h2>つれた さかな ずかん</h2><div id="fgrid"></div><p style="font-size:13px;color:#888;margin:10px 0 0">3Dモデル：ffish.asia（CC0）をもとに加工</p><button id="fclose" class="fbtn">とじる</button></div></div>
 <div id="fend" class="fhud" hidden><div class="in"><h2>じかん おしまい！</h2><p id="fendp"></p><ul id="fendl"></ul><button id="fback" class="fbtn">おさんぽに もどる</button></div></div>
 </div><div id="fwipe"></div><div id="fwtxt"></div>
 <div id="nm" hidden><form id="nmf"><p class="t">ヒーローが よびかける なまえ</p><p class="s">おうちの人用：このiPadの中だけに保存されます（例：○○くん）。あとで変えるときは、右上の音のボタンを長押ししてください。</p><input id="nmi" maxlength="12" autocomplete="off" placeholder="よびかた"><div><button type="submit">けってい</button><button type="button" id="nmskip">なまえなしで</button></div></form></div>
@@ -1490,7 +1492,7 @@ function endStroke(e){
 }
 cv.addEventListener('pointerup',endStroke);cv.addEventListener('pointercancel',endStroke);
 document.addEventListener('gesturestart',e=>e.preventDefault());
-document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('#nm'))return;e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('#nm,#flist .in,#fend .in'))return;e.preventDefault()},{passive:false});
 
 /* ---------- さかなつり ---------- */
 const FISH=[
@@ -1502,27 +1504,49 @@ const FISH=[
   {id:'kawahagi',name:'カワハギ',spot:'sea',hab:'うみ（いわば・もば）',L:[12,25],a:.025,b:{h:.52,t:.3,fork:0},col:{back:'#847a58',mid:'#b0a77f',belly:'#e2decb',fin:'#a09a70'},pat:'spots'},
   {id:'haze',name:'マハゼ',spot:'sea',hab:'うみ（かわぐち・ひがた）',L:[8,22],a:.011,b:{h:.2,t:.78,fork:0},col:{back:'#968868',mid:'#c6b68f',belly:'#f1e9da',fin:'#b8a880'},pat:'blotch'},
   {id:'ayu',name:'アユ',spot:'river',hab:'かわ（きれいな ながれ）',L:[12,25],a:.009,b:{h:.2,t:.5,fork:.8},col:{back:'#677850',mid:'#c6c7a0',belly:'#f5f1e2',fin:'#d8c880'},pat:'yellowspot'},
-  {id:'nijimasu',name:'ニジマス',spot:'river',hab:'かわ（つめたい じょうりゅう）',L:[20,50],a:.012,b:{h:.25,t:.5,fork:.3},col:{back:'#586847',mid:'#bfa8b0',belly:'#f1ede9',fin:'#a09078'},pat:'rainbow'},
+  {id:'yamame',name:'ヤマメと アマゴの こ',spot:'river',hab:'かわ（つめたい じょうりゅう）',L:[15,30],a:.011,b:{h:.27,t:.45,fork:.4},col:{back:'#58603a',mid:'#c8b898',belly:'#f4eee0',fin:'#a08050'},pat:'bars'},
   {id:'iwana',name:'イワナ',spot:'river',hab:'かわ（やまおくの けいりゅう）',L:[18,40],a:.011,b:{h:.22,t:.55,fork:.2},col:{back:'#48503e',mid:'#86886e',belly:'#f1d8b0',fin:'#b0885a'},pat:'whitespots'},
   {id:'oikawa',name:'オイカワ',spot:'river',hab:'かわ（なかほどの ながれ）',L:[8,15],a:.01,b:{h:.25,t:.4,fork:.8},col:{back:'#587080',mid:'#a9c1c9',belly:'#f5f1ed',fin:'#e08070'},pat:'bars'},
   {id:'koi',name:'コイ',spot:'pond',hab:'いけ・ゆっくり ながれる かわ',L:[30,80],a:.016,b:{h:.3,t:.55,fork:.4},col:{back:'#584e2f',mid:'#a88a40',belly:'#e9d9a2',fin:'#8a7040'},pat:'scale'},
   {id:'funa',name:'ギンブナ',spot:'pond',hab:'いけ・ぬま',L:[10,30],a:.02,b:{h:.37,t:.45,fork:.45},col:{back:'#596050',mid:'#b0b4a0',belly:'#e9ebdd',fin:'#808570'},pat:'scale'},
   {id:'nishikigoi',name:'ニシキゴイ',spot:'pond',hab:'いけ（ひとが そだてた コイ）',L:[30,70],a:.016,rare:.25,b:{h:.3,t:.55,fork:.4},col:{back:'#f4efe6',mid:'#f8f4ec',belly:'#fffcf4',fin:'#f6f0e6'},pat:'kohaku'},
   {id:'namazu',name:'ナマズ',spot:'pond',hab:'いけ・たんぼの みぞ',L:[30,60],a:.008,b:{h:.19,t:.9,fork:0},col:{back:'#38382e',mid:'#585846',belly:'#d9d5c1',fin:'#48483a'},pat:'mottle',whisker:true},
+  {id:'fugu',name:'クサフグ',spot:'sea',hab:'うみ（すなはま・いわば）',L:[8,15],a:0.025,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'mebaru',name:'クロメバル',spot:'sea',hab:'うみ（いわば・もば）',L:[12,28],a:0.018,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'saba',name:'マサバ',spot:'sea',hab:'うみ（おきを むれで およぐ）',L:[20,45],a:0.011,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'madako',name:'マダコ',spot:'sea',hab:'うみ（いわの すきま）',L:[30,60],a:0.012,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'iidako',name:'イイダコ',spot:'sea',hab:'うみ（すなと どろの そこ）',L:[12,25],a:0.012,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'surume',name:'スルメイカ',spot:'sea',hab:'うみ（ひろい うみ）',L:[20,40],a:0.006,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'mimiika',name:'ミミイカ',spot:'sea',hab:'うみ（あさい すなの そこ）',L:[4,8],a:0.03,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'kuruma',name:'クルマエビ',spot:'sea',hab:'うみ（すなの なか）',L:[10,22],a:0.008,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'ugui',name:'ウグイ',spot:'river',hab:'かわ（じょうりゅう〜かわぐち）',L:[15,35],a:0.011,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'unagi',name:'ニホンウナギ',spot:'river',hab:'かわ（いわの すきま）',L:[35,80],a:0.0012,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'tenaga',name:'ヒラテテナガエビ',spot:'river',hab:'かわ（いしの した）',L:[5,9],a:0.015,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'zarigani',name:'ニホンザリガニ',spot:'river',hab:'きたの くにの きれいな かわ',L:[4,7],a:0.03,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'dojo',name:'ドジョウ',spot:'pond',hab:'たんぼ・いけの どろの そこ',L:[8,15],a:0.006,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'medaka',name:'ミナミメダカ',spot:'pond',hab:'いけ・たんぼの みぞ',L:[2,4],a:0.009,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
+  {id:'bluegill',name:'ブルーギル',spot:'pond',hab:'いけ・みずうみ（がいこくから きた）',L:[8,22],a:0.02,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
 ];
 const SPOTS={
-  sea:{name:'うみの ていぼう',water:0x2f7fa0,deep:0x1d5572,op:.6,floor:['#c9b892','#b3a27a','#ddd0aa'],sky:['#79b6e6','#dcf0fc'],far:'island',front:'#a8a8a0'},
-  river:{name:'やまの かわ',water:0x4f9a88,deep:0x2c6656,op:.48,floor:['#8e8e7c','#6f6f60','#b2b09c'],sky:['#8cc2e6','#e4f4f8'],far:'forest',front:'#7d7a70'},
-  pond:{name:'もりの いけ',water:0x5b7f48,deep:0x33502a,op:.68,floor:['#62603f','#4c4a30','#7e7a54'],sky:['#9ccbe6','#eef6ee'],far:'trees',front:'#9a7a52'}};
+  sea:{name:'うみの ていぼう',water:0x2f7fa0,deep:0x1d5572,op:.4,floor:['#c9b892','#b3a27a','#ddd0aa'],sky:['#79b6e6','#dcf0fc'],far:'island',front:'#a8a8a0'},
+  river:{name:'やまの かわ',water:0x4f9a88,deep:0x2c6656,op:.32,floor:['#8e8e7c','#6f6f60','#b2b09c'],sky:['#8cc2e6','#e4f4f8'],far:'forest',front:'#7d7a70'},
+  pond:{name:'もりの いけ',water:0x5b7f48,deep:0x33502a,op:.42,floor:['#62603f','#4c4a30','#7e7a54'],sky:['#9ccbe6','#eef6ee'],far:'trees',front:'#9a7a52'}};
 let fishing=false,F=null,fisherT=40,FR=null,grassTaps=[];
 let fishBook={};try{fishBook=JSON.parse(localStorage.getItem('kobito_fish')||'{}')||{}}catch(e){fishBook={}}
 function saveBook(){try{localStorage.setItem('kobito_fish',JSON.stringify(fishBook))}catch(e){}}
+function loadJS(u,cb){const e=document.createElement('script');e.src=u;e.onload=e.onerror=()=>cb();document.head.appendChild(e)}
 function loadThree(cb){if(window.THREE)return cb(true);const s=document.createElement('script');s.src='three.min.js';s.onload=()=>cb(!!window.THREE);s.onerror=()=>cb(false);document.head.appendChild(s)}
 const $=id=>document.getElementById(id);
 
 /* つりに行く */
+let nextSpot='sea',nextPool=[],lastSpot='';
+function planTrip(){nextSpot=pick(['sea','river','pond'].filter(k=>k!==lastSpot));lastSpot=nextSpot;
+  // 1回に読むのは6種まで（古いiPadの負担を減らす）。まだ釣っていないものを少し優先
+  const c=FISH.filter(s=>s.spot===nextSpot).map(s=>({s,k:R()+(fishBook[s.id]?0:.35)-(s.rare?.25:0)})).sort((a,b)=>b.k-a.k);
+  nextPool=c.slice(0,6).map(o=>o.s)}
+function loadTrip(cb){loadThree(ok=>{if(!ok)return cb(false);let n=nextPool.length,done=false;const end=()=>{if(!done){done=true;cb(true)}};for(const s of nextPool)loadFM(s.id,()=>{if(--n<=0)end()});setTimeout(end,9000)})}
 function startFishing(w){
-  if(fishing||ev.on)return;
+  if(fishing||ev.on)return;planTrip();
   speak('さかなつりに いこう',1.25);SFX.sun();
   const i=walkers.indexOf(w);if(i>=0)walkers.splice(i,1);
   fishing=true;strokes.clear();
@@ -1531,7 +1555,7 @@ function startFishing(w){
   wp.style.transition='none';wp.style.opacity='1';wp.style.left=w.x+'px';wp.style.top=(w.y-w.H/2)+'px';wp.style.width=wp.style.height='0px';wp.style.display='block';
   void wp.offsetWidth;wp.style.transition='width .9s ease-in,height .9s ease-in,opacity .6s';const d=Math.hypot(W,H)*2.3;wp.style.width=wp.style.height=d+'px';
   tx.textContent='さかなつりに いこう！';tx.style.display='flex';
-  loadThree(ok=>{setTimeout(()=>{
+  loadTrip(ok=>{setTimeout(()=>{
     let good=ok;if(good){try{good=initFishing()}catch(e){good=false}}
     if(!good){tx.textContent='つりは また こんど…';setTimeout(()=>{closeWipe();fishing=false;spawnFisherBack(0)},1600);return}
     $('fish').hidden=false;tx.style.display='none';wp.style.opacity='0';setTimeout(()=>{wp.style.display='none'},650);
@@ -1578,6 +1602,37 @@ function finTex(col){
   g.strokeStyle='rgba(40,30,20,.45)';g.lineWidth=1.6;for(let i=0;i<14;i++){g.beginPath();g.moveTo(0,64);g.lineTo(128,i/13*128);g.stroke()}
   const t=new THREE.CanvasTexture(c);texCache[k]=t;return t;
 }
+/* 実物スキャン（ffish.asia / CC0）を軽くしたモデル */
+const FM={},FMQ={};
+window.KF=(id,d)=>{FM[id]={raw:d}};
+function loadFM(id,cb){if(FM[id])return cb();if(FMQ[id]){FMQ[id].push(cb);return}FMQ[id]=[cb];
+  const fin=()=>{const q=FMQ[id];delete FMQ[id];if(q)for(const f of q)f()};
+  const e=document.createElement('script');e.src='fish/'+id+'.js';e.onerror=fin;
+  e.onload=()=>{const m=FM[id];if(!m)return fin();const im=new Image();im.onload=()=>{m.img=im;fin()};im.onerror=()=>{delete FM[id];fin()};im.src='data:image/jpeg;base64,'+m.raw.j;m.raw.j=null};
+  document.head.appendChild(e)}
+function b64(s){const b=atob(s),n=b.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(i);return a.buffer}
+function scanGeo(m){const T=THREE;if(!m.p){const q=new Int16Array(b64(m.raw.p));m.p=new Float32Array(q.length);for(let i=0;i<q.length;i++)m.p[i]=q[i]/30000;const u=new Uint16Array(b64(m.raw.u));m.u=new Float32Array(u.length);for(let i=0;i<u.length;i++)m.u[i]=u[i]/65535;m.i=new Uint16Array(b64(m.raw.i));m.raw.p=m.raw.u=m.raw.i=null}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(m.p,3));g.setAttribute('uv',new T.BufferAttribute(m.u,2));g.setIndex(new T.BufferAttribute(m.i,1));
+  if(!m.n){ // つなぎ目が見えないよう、同じ位置の点で法線をならす
+    g.computeVertexNormals();const n=g.attributes.normal.array,mp=new Map(),p=m.p;
+    for(let i=0;i<p.length;i+=3){const k=p[i].toFixed(5)+','+p[i+1].toFixed(5)+','+p[i+2].toFixed(5),o=mp.get(k);if(o)o.push(i);else mp.set(k,[i])}
+    for(const l of mp.values())if(l.length>1){let x=0,y=0,z=0;for(const i of l){x+=n[i];y+=n[i+1];z+=n[i+2]}const d=Math.hypot(x,y,z);if(d>.3)for(const i of l){n[i]=x/d;n[i+1]=y/d;n[i+2]=z/d}}
+    m.n=n}
+  g.setAttribute('normal',new T.BufferAttribute(m.n,3));return g}
+function makeScan(sp,L){
+  const T=THREE,m=FM[sp.id],typ=m.raw.t;let tx=texCache['scan'+sp.id];
+  if(!tx){tx=new T.Texture(m.img);tx.flipY=false;tx.anisotropy=2;tx.needsUpdate=true;texCache['scan'+sp.id]=tx}
+  const un={uA:{value:.08},uP:{value:0}};
+  const mat=new T.MeshPhongMaterial({map:tx,side:T.DoubleSide,shininess:typ?25:45,specular:sp.id==='funa'||sp.id==='namazu'?0x080808:0x2a3034});mat.color.setScalar(1.12);
+  const mv=typ===0?'float d=max(0.,.45-transformed.x);transformed.z+=uA*sin(uP-d*5.)*d*d;':
+    typ===1?'float d=max(0.,.12-transformed.x);float q=sign(transformed.z)*.9+transformed.z*9.;transformed.y+=uA*sin(uP*.6-d*8.+q)*d*.9;transformed.z*=1.+uA*1.6*sin(uP*.6)*d;transformed.x-=uA*.35*sin(uP*.6)*d;':
+    'float d=max(0.,.1-transformed.x);transformed.y+=uA*sin(uP*.8-d*4.)*d*.5;float lg=clamp(-transformed.y*12.,0.,1.);transformed.x+=uA*.12*lg*sin(uP+transformed.x*40.);';
+  mat.onBeforeCompile=s=>{s.uniforms.uA=un.uA;s.uniforms.uP=un.uP;s.vertexShader='uniform float uA;uniform float uP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+mv)};
+  mat.customProgramCacheKey=()=>'scan'+typ;
+  const grp=new T.Group();grp.add(new T.Mesh(scanGeo(m),mat));
+  grp.scale.setScalar(1.25+Math.min(80,L)/38);
+  return{sp,L,g:grp,parts:[],un,typ,ph:R()*6,st:'wander',tgt:null,v:new T.Vector3(),spd:rr(.5,.8)*(typ>1?.6:1),yaw:R()*6,cool:0};
+}
 const prof=t=>Math.max(.05,t<.36?Math.sqrt(Math.max(0,1-Math.pow((.36-t)/.38,2))):.14+.86*(Math.cos((t-.36)/.64*Math.PI)+1)/2);
 function bodyGeo(b){
   const NS=28,NR=18,pos=[],uv=[],idx=[];
@@ -1590,6 +1645,7 @@ function shapeGeo(pts){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p
   const p=g.attributes.position,uv=[];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<p.count;i++){x0=Math.min(x0,p.getX(i));x1=Math.max(x1,p.getX(i));y0=Math.min(y0,p.getY(i));y1=Math.max(y1,p.getY(i))}
   for(let i=0;i<p.count;i++)uv.push((p.getX(i)-x0)/(x1-x0||1),(p.getY(i)-y0)/(y1-y0||1));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return g}
 function makeFish(sp,L){
+  if(FM[sp.id]&&FM[sp.id].img){try{return makeScan(sp,L)}catch(e){delete FM[sp.id]}}
   const T=THREE,b=sp.b,grp=new T.Group(),parts=[];
   const bm=new T.MeshPhongMaterial({map:fishTex(sp),shininess:70,specular:0x556066});
   const body=new T.Mesh(bodyGeo(b),bm);grp.add(body);parts.push(body);
@@ -1610,7 +1666,7 @@ function makeFish(sp,L){
   return f;
 }
 function bendFish(f,amp,freq,dt){
-  f.ph+=dt*freq;
+  f.ph+=dt*freq;if(f.un){f.un.uA.value=f.typ?Math.max(amp,.1):amp*1.25;f.un.uP.value=f.ph;return}
   for(const m of f.parts){const a=m.geometry.attributes.position,b=m.userData.base,arr=a.array,mx=m.position.x,mz=m.position.z;
     for(let i=0;i<arr.length;i+=3){const x=b[i]+mx,d=Math.max(0,.5-x-.05),o=amp*Math.sin(f.ph-d*5)*d*d;arr[i+2]=b[i+2]+(m.parent===f.g&&m.geometry.type==='ShapeGeometry'&&mz!==0?o*.4:o)}
     a.needsUpdate=true;if(m===f.parts[0])m.geometry.computeVertexNormals()}
@@ -1619,12 +1675,12 @@ function bendFish(f,amp,freq,dt){
 /* 釣り場をつくる */
 function paint(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return new THREE.CanvasTexture(c)}
 function initFishing(){
-  const T=THREE,key=pick(['sea','river','pond']),SP=SPOTS[key];
+  const T=THREE,key=nextSpot,SP=SPOTS[key];
   if(!FR)FR=new T.WebGLRenderer({canvas:$('f3'),antialias:true});const r=FR;
   r.setPixelRatio(dprCap>1?Math.min(window.devicePixelRatio||1,1.5):1);r.setSize(W,H,false);
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(52,W/H,.1,120);cam.position.set(0,4.6,6.5);cam.lookAt(0,-.3,-8);sc.add(cam);
   sc.background=paint(8,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,SP.sky[0]);gr.addColorStop(1,SP.sky[1]);g.fillStyle=gr;g.fillRect(0,0,w,h)});
-  sc.fog=new T.Fog(SP.deep,7,34);
+  sc.fog=new T.Fog(SP.deep,11,40);
   sc.add(new T.HemisphereLight(0xeef6ff,0x556644,.75));const dl=new T.DirectionalLight(0xfff6e0,.95);dl.position.set(3,10,4);sc.add(dl);
   const disp=[];const add=(o)=>{sc.add(o);disp.push(o);return o};
   // そこ
@@ -1658,14 +1714,14 @@ function initFishing(){
   // 小人（2D）
   const kid=newWalker('dwarf',0);kid.fisher=true;kid.hat='#6f7a3a';kid.tunic='#4f7ab0';kid.beard=false;kid.moving=false;kid.noRod=true;kid.holdRod=true;
   F={T,r,sc,cam,SP,key,disp,water,caus,weeds,bob,uline,kid,fish:[],rip:[],splash:[],time:60,state:'idle',owner:null,dip:0,dipT:0,cast:null,bait:null,trip:[],engT:0,plusT:0,reel:0,idle:0,rayc:new T.Raycaster(),plane:new T.Plane(new T.Vector3(0,1,0),0),c2:$('f2'),g2:$('f2').getContext('2d')};
-  const pool=FISH.filter(s=>s.spot===key);F.pool=pool;
+  F.pool=nextPool.slice();
   for(let i=0;i<6;i++)spawnFishF(true);
   sizeF();updHud();
   return true;
 }
 function pickSpecies(){const p=F.pool;let tot=0;for(const s of p)tot+=s.rare||1;let x=R()*tot;for(const s of p){x-=s.rare||1;if(x<=0)return s}return p[0]}
 function spawnFishF(init){const sp=pickSpecies(),L=+(sp.L[0]+(sp.L[1]-sp.L[0])*Math.pow(R(),1.6)).toFixed(1),f=makeFish(sp,L);
-  f.g.position.set(init?rr(-7,7):pick([-11,11]),rr(-2.4,-.8),init?rr(-14,-1):rr(-14,-3));F.sc.add(f.g);F.fish.push(f);return f}
+  f.g.position.set(init?rr(-7,7):pick([-11,11]),rr(-2.4,-.8),init?rr(-9.5,-1):rr(-9,-3));F.sc.add(f.g);F.fish.push(f);return f}
 function sizeF(){if(!F)return;F.r.setSize(W,H,false);F.cam.aspect=W/H;F.cam.updateProjectionMatrix();const c=F.c2;c.width=W*DPR;c.height=H*DPR;F.g2.setTransform(DPR,0,0,DPR,0,0)}
 function toScreen(v){const p=v.clone().project(F.cam);return[(p.x+1)/2*W,(1-p.y)/2*H]}
 function rodTip(){return[W*.3,H*.5]}
@@ -1710,7 +1766,7 @@ function fishFrame(dt){
   // 魚
   for(const f of F.fish){if(f.st==='show')continue;
     f.cool=Math.max(0,f.cool-dt);const P=f.g.position;let tgt=null,spd=f.spd,amp=.08,freq=7;
-    if(f.st==='wander'){if(!f.tgt||P.distanceTo(f.tgt)<.4)f.tgt=new T.Vector3(rr(-8,8),rr(-2.5,-.7),rr(-15,-1));tgt=f.tgt}
+    if(f.st==='wander'){if(!f.tgt||P.distanceTo(f.tgt)<.4)f.tgt=new T.Vector3(rr(-8,8),rr(-2.3,-.9),rr(-10,-1));tgt=f.tgt}
     else if(f.st==='approach'){if(!F.bait){f.st='wander'}else{const dir=new T.Vector3().subVectors(P,F.bait).setY(0).normalize();tgt=F.bait.clone().addScaledVector(dir,.45*f.g.scale.x);spd=1.5;if(P.distanceTo(tgt)<.15){f.st='nibble';f.nt=rr(1.4,3);f.nk=.3}}}
     else if(f.st==='nibble'){tgt=F.bait.clone().add(new T.Vector3(Math.cos(f.yaw)*.4*f.g.scale.x,Math.sin(t*6)*.03,-Math.sin(f.yaw)*.4*f.g.scale.x));spd=.35;f.nk-=dt;if(f.nk<=0){f.nk=rr(.4,.8);F.dipT=.18;SFX.nibble();ripple(B.position.x,B.position.z,.5)}f.nt-=dt;if(f.nt<=0){f.st='bite';f.bt=1.8;fmsg('いまだ！ タップ！',0);SFX.bite();ripple(B.position.x,B.position.z,1)}}
     else if(f.st==='bite'){tgt=F.bait;spd=.4;amp=.15;freq=12;f.bt-=dt;if(f.bt<=0){f.st='flee';f.ft=1.6;f.cool=5;F.owner=null;fmsg('にげられた〜 もういちど！',2);f.tgt=P.clone().add(new T.Vector3(rr(-6,6),-.5,-6))}}
@@ -1721,7 +1777,7 @@ function fishFrame(dt){
     if(f.st!=='hooked')f.g.rotation.set(0,f.yaw,0);else f.g.rotation.set(0,f.yaw,Math.sin(t*14)*.3);
     bendFish(f,amp,freq,dt);
   }
-  if(F.show){const f=F.show;f.g.rotation.y=Math.sin(t*.8)*.45;f.g.rotation.z=Math.sin(t*2.2)*.05;bendFish(f,.05,5,dt)}
+  if(F.show){const f=F.show;f.g.rotation.x=f.typ===1||f.typ===2?.95:0;f.g.rotation.y=Math.sin(t*.8)*.45;f.g.rotation.z=Math.sin(t*2.2)*.05;bendFish(f,.05,5,dt)}
   for(let i=F.rip.length-1;i>=0;i--){const m=F.rip[i];m.userData.t+=dt;const u=m.userData.t/1.2;m.scale.setScalar(.1+u*m.userData.s);m.material.opacity=.7*(1-u);if(u>=1){F.sc.remove(m);m.geometry.dispose();m.material.dispose();F.rip.splice(i,1)}}
   F.r.render(F.sc,F.cam);
   drawF2(dt);
@@ -1747,7 +1803,7 @@ function drawF2(dt){
 function catchFish(f){
   const T=F.T;F.owner=null;F.state='card';F.bob.visible=false;F.uline.visible=false;F.bait=null;fmsg('',0);
   f.st='show';F.sc.remove(f.g);F.cam.add(f.g);f.g.position.set(0,.42,-2.6);f.g.rotation.set(0,0,0);f.g.scale.setScalar(1.4);F.show=f;
-  const L=f.L,wt=Math.round(f.sp.a*L*L*L),isNew=!fishBook[f.sp.id];
+  const L=f.L,w0g=f.sp.a*L*L*L,wt=w0g<10?Math.max(.1,Math.round(w0g*10)/10):Math.round(w0g),isNew=!fishBook[f.sp.id];
   const rec=fishBook[f.sp.id]||{n:0,best:0};rec.n++;rec.best=Math.max(rec.best,L);fishBook[f.sp.id]=rec;saveBook();
   F.trip.push({name:f.sp.name,L,wt});F.time+=10;F.plusT=1.5;
   $('fnew').style.display=isNew?'block':'none';$('fname').textContent=f.sp.name;$('fhab').textContent=f.sp.hab;$('fsize').textContent=L.toFixed(1)+' cm';$('fwt').textContent=wt>=1000?(wt/1000).toFixed(2)+' kg':wt+' g';
@@ -1765,6 +1821,7 @@ function endFishing(){
   const wp=$('fwipe');wp.style.transition='none';wp.style.left=W/2+'px';wp.style.top=H/2+'px';const d=Math.hypot(W,H)*2.3;wp.style.width=wp.style.height=d+'px';wp.style.opacity='1';wp.style.display='block';
   setTimeout(()=>{
     try{F.sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&!Object.values(texCache).includes(o.material.map))o.material.map.dispose();o.material.dispose()}});if(F.sc.background&&F.sc.background.dispose)F.sc.background.dispose();F.r.renderLists.dispose()}catch(e){}
+    for(const k in FM)delete FM[k];
     for(const k in texCache){try{texCache[k].dispose()}catch(e){}delete texCache[k]}
     F=null;$('fish').hidden=true;$('fend').hidden=true;$('fcard').hidden=true;$('flist').hidden=true;
     fishing=false;spawnFisherBack(n);
@@ -1776,8 +1833,8 @@ function fishThumb(sp,got){const c=document.createElement('canvas');c.width=160;
   const gr=g.createLinearGradient(0,40-h/2,0,40+h/2);gr.addColorStop(0,got?C.back:'#3a3a46');gr.addColorStop(.55,got?C.mid:'#3a3a46');gr.addColorStop(1,got?C.belly:'#3a3a46');g.fillStyle=gr;
   g.beginPath();g.ellipse(80,40,58,h/2,0,0,7);g.fill();g.beginPath();g.moveTo(28,40);g.lineTo(8,40-h/2);g.lineTo(8,40+h/2);g.closePath();g.fill();
   if(got){g.fillStyle='#111';g.beginPath();g.arc(122,40-h*.08,4,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(123,40-h*.1,1.4,0,7);g.fill()}return c}
-function openList(){if(!F)return;F.prev=F.state;if(F.state!=='end')F.state='list';const gd=$('fgrid');gd.textContent='';
-  for(const sp of FISH){const rec=fishBook[sp.id],d=document.createElement('div');d.className='fz'+(rec?'':' no');d.appendChild(fishThumb(sp,!!rec));
+function openList(){if(!F)return;if(!window.KTH){loadJS('fish/thumbs.js',()=>{window.KTH=window.KTH||{};openList()});return}F.prev=F.state;if(F.state!=='end')F.state='list';const gd=$('fgrid');gd.textContent='';
+  for(const sp of FISH){const rec=fishBook[sp.id],d=document.createElement('div');d.className='fz'+(rec?'':' no');if(window.KTH&&KTH[sp.id]){const im=new Image();im.src=KTH[sp.id];im.className='th';d.appendChild(im)}else d.appendChild(fishThumb(sp,!!rec));
     const p=document.createElement('p');p.textContent=rec?sp.name:'？？？';d.appendChild(p);const s=document.createElement('small');s.textContent=rec?rec.n+'ぴき・さいこう '+rec.best.toFixed(1)+'cm':(sp.spot==='sea'?'うみに いるよ':sp.spot==='river'?'かわに いるよ':'いけに いるよ');d.appendChild(s);gd.appendChild(d)}
   $('flist').hidden=false}
 function closeList(){$('flist').hidden=true;if(F&&F.state==='list')F.state=F.prev||'idle'}

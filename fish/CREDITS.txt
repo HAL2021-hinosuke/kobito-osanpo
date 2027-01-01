@@ -1,0 +1,2 @@
+fish/ の3Dモデルは ffish.asia / floraZia.com（一般社団法人九州オープンユニバーシティ・九州大学）が Sketchfab で公開している CC0 の3Dスキャンを軽量化・加工したものです。
+https://sketchfab.com/ffishAsia-and-floraZia
