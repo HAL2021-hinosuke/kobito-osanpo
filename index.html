@@ -45,6 +45,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:blo
 #fcard table{margin:0 auto;border-collapse:collapse;font-size:22px}#fcard td{padding:3px 10px;text-align:left}#fcard td:first-child{color:#777}
 #fnew{position:absolute;right:-10px;top:-18px;background:#e0503a;color:#fff;border-radius:16px;padding:4px 12px;font-size:20px;transform:rotate(8deg)}
 .fbtn{margin-top:12px;font:24px "Yusei Magic","Hiragino Maru Gothic ProN",sans-serif;background:#5fb4ff;color:#fff;border:3px solid #3a3a46;border-radius:20px;padding:10px 26px}
+#fgo{transition:opacity .3s}#fgo.wait{opacity:.15}
 #flist,#fend{inset:0;background:rgba(30,40,60,.55);display:flex;align-items:center;justify-content:center}
 #flist .in,#fend .in{background:#fffdf5;border:4px solid #3a3a46;border-radius:26px;padding:16px 20px;width:min(760px,92%);max-height:86%;overflow:auto;text-align:center}
 #flist h2,#fend h2{margin:4px 0 10px;font-size:32px}
@@ -1691,6 +1692,7 @@ function fishTap(x,y){
 function fishFrame(dt){
   const T=F.T,t=now;
   if(F.state==='idle'||F.state==='wait'||F.state==='hooked'){F.time-=dt;if(F.time<=0){F.time=0;endTrip()}}
+  if(F.state==='card'&&!F.cardOK){F.cardT+=dt;F.quiet+=dt;if(F.cardT>2.5&&F.quiet>1){F.cardOK=true;$('fgo').classList.remove('wait');SFX.pop()}}
   if(F.state==='end'){F.endT-=dt;if(F.endT<=0)endFishing()}
   updHud();
   // 水面の波
@@ -1749,6 +1751,7 @@ function catchFish(f){
   const rec=fishBook[f.sp.id]||{n:0,best:0};rec.n++;rec.best=Math.max(rec.best,L);fishBook[f.sp.id]=rec;saveBook();
   F.trip.push({name:f.sp.name,L,wt});F.time+=10;F.plusT=1.5;
   $('fnew').style.display=isNew?'block':'none';$('fname').textContent=f.sp.name;$('fhab').textContent=f.sp.hab;$('fsize').textContent=L.toFixed(1)+' cm';$('fwt').textContent=wt>=1000?(wt/1000).toFixed(2)+' kg':wt+' g';
+  F.cardT=0;F.quiet=0;F.cardOK=false;$('fgo').classList.add('wait');
   $('fcard').hidden=false;SFX.catchF();speak(f.sp.name+'　つれた',1.1);splashAt(new T.Vector3(f.g.position.x,0,0),12);
 }
 function closeCard(){if(!F||F.state!=='card')return;$('fcard').hidden=true;const f=F.show;if(f){F.cam.remove(f.g);disposeObj(f.g);F.fish.splice(F.fish.indexOf(f),1);F.show=null}spawnFishF(false);F.state='idle';fmsg('みずを タップして うきを なげよう！',2.5)}
@@ -1779,7 +1782,8 @@ function openList(){if(!F)return;F.prev=F.state;if(F.state!=='end')F.state='list
   $('flist').hidden=false}
 function closeList(){$('flist').hidden=true;if(F&&F.state==='list')F.state=F.prev||'idle'}
 $('fish').addEventListener('pointerdown',e=>{if(e.target.closest('button,#fcard,#flist,#fend'))return;e.preventDefault();fishTap(e.clientX,e.clientY)},{passive:false});
-$('fcard').addEventListener('click',closeCard);$('fzk').addEventListener('click',openList);$('fclose').addEventListener('click',closeList);$('fback').addEventListener('click',endFishing);
+$('fgo').addEventListener('click',()=>{if(F&&F.cardOK)closeCard()});
+$('fish').addEventListener('pointerdown',()=>{if(F&&F.state==='card'&&!F.cardOK)F.quiet=0},true);$('fzk').addEventListener('click',openList);$('fclose').addEventListener('click',closeList);$('fback').addEventListener('click',endFishing);
 
 let fErr=0;
 /* ---------- ループ ---------- */
