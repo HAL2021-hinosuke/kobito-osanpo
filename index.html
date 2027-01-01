@@ -1682,9 +1682,11 @@ const $=id=>document.getElementById(id);
 /* つりに行く */
 const PAUSE={list:1,quit:1,spot:1,zoom:1,load:1};
 let nextSpot='sea',nextPool=[],lastSpot='';
-function planTrip(key){nextSpot=key||pick(SPL[MODE].map(o=>o[0]).filter(k=>k!==lastSpot));lastSpot=nextSpot;
+// ずかんに まだ いない 生き物を 優先する
+const isNew=s=>!book()[s.id];
+function planTrip(key){nextSpot=key||pick(SPL[MODE].map(o=>o[0]).filter(k=>k!==lastSpot).reduce((a,k)=>{for(let i=Math.min(4,cat().filter(s=>s.spot===k&&isNew(s)).length);i>=0;i--)a.push(k);return a},[]));lastSpot=nextSpot;
   // 1回に読むのは6種まで（古いiPadの負担を減らす）。まだ釣っていないものを少し優先
-  const c=cat().filter(s=>s.spot===nextSpot||s.also===nextSpot).map(s=>({s,k:R()+(book()[s.id]?(s.rare?-.25:0):s.rare?2:.35)})).sort((a,b)=>b.k-a.k);
+  const c=cat().filter(s=>s.spot===nextSpot||s.also===nextSpot).map(s=>({s,k:R()+(isNew(s)?s.rare?2:1:s.rare?-.25:0)})).sort((a,b)=>b.k-a.k);
   nextPool=c.slice(0,6).map(o=>o.s)}
 function loadTrip(cb){loadThree(ok=>{if(!ok)return cb(false);let n=nextPool.length,done=false;const end=()=>{if(!done){done=true;cb(true)}};for(const s of nextPool)loadFM(s.id,()=>{if(--n<=0)end()});setTimeout(end,9000)})}
 function startFishing(w,mode){
@@ -1875,7 +1877,9 @@ function initFishing(){
   return true;
 }
 // まだ つれていない めずらしい魚は、かならず 1ぴき 泳がせる
-function pickSpecies(){const p=F.pool,m=p.find(s=>s.rare&&!book()[s.id]&&!F.fish.some(f=>f.sp===s));if(m)return m;let tot=0;for(const s of p)tot+=s.rare||1;let x=R()*tot;for(const s of p){x-=s.rare||1;if(x<=0)return s}return p[0]}
+function pickSpecies(){const p=F.pool,on=s=>F.fish.some(f=>f.sp===s),miss=p.filter(s=>isNew(s)&&!on(s)),m=miss.find(s=>s.rare);if(m)return m;
+  if(miss.length&&F.fish.filter(f=>isNew(f.sp)).length<3)return pick(miss);
+  let tot=0;for(const s of p)tot+=s.rare||1;let x=R()*tot;for(const s of p){x-=s.rare||1;if(x<=0)return s}return p[0]}
 function spawnFishF(init){const sp=pickSpecies(),L=+(sp.L[0]+(sp.L[1]-sp.L[0])*Math.pow(R(),1.6)).toFixed(1),f=makeFish(sp,L);
   f.g.position.set(init?rr(-7,7):pick([-11,11]),rr(-2.4,-.8),init?rr(-9.5,-1):rr(-9,-3));F.sc.add(f.g);F.fish.push(f);return f}
 function sizeF(){if(!F)return;F.r.setSize(W,H,false);F.cam.aspect=W/H;F.cam.updateProjectionMatrix();const c=F.c2;c.width=W*DPR;c.height=H*DPR;F.g2.setTransform(DPR,0,0,DPR,0,0)}
@@ -1921,7 +1925,7 @@ function fishFrame(dt){
   else if(B.visible){const wv=Math.sin(B.position.x*.6+t*1.4)*.05+Math.cos(B.position.z*.8+t*1.1)*.05;F.dipT=Math.max(0,F.dipT-dt);const target=F.owner&&F.owner.st==='bite'?-.32:F.dipT>0?-.12:0;F.dip+=(target-F.dip)*Math.min(1,dt*14);B.position.y=wv+F.dip;
     if(F.bait){const a=F.uline.geometry.attributes.position;a.setXYZ(0,B.position.x,B.position.y,B.position.z);a.setXYZ(1,F.bait.x,F.bait.y,F.bait.z);a.needsUpdate=true}}
   // 魚をさそう
-  if(F.state==='wait'&&F.bait&&!F.owner){F.engT-=dt;if(F.engT<=0){F.engT=.8;let best=null,bd=1e9;for(const f of F.fish){if(f.st!=='wander'||f.cool>0)continue;const d=f.g.position.distanceTo(F.bait);if(d<bd){bd=d;best=f}}if(best&&bd<9&&R()<.45){best.st='approach';F.owner=best}}}
+  if(F.state==='wait'&&F.bait&&!F.owner){F.engT-=dt;if(F.engT<=0){F.engT=.8;let best=null,bd=1e9;for(const f of F.fish){if(f.st!=='wander'||f.cool>0)continue;const d=f.g.position.distanceTo(F.bait)*(isNew(f.sp)?.6:1);if(d<bd){bd=d;best=f}}if(best&&bd<9&&R()<.45){best.st='approach';F.owner=best}}}
   // 魚
   for(const f of F.fish){if(f.st==='show'||PAUSE[F.state])continue;
     f.cool=Math.max(0,f.cool-dt);const P=f.g.position;let tgt=null,spd=f.spd,amp=.08,freq=7;
