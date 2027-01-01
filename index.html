@@ -957,7 +957,7 @@ function updateParts(dt){
     else if(p.type==='petal'){p.u+=dt/p.dur;const u=Math.min(1,p.u),bx=p.sx+(p.tx-p.sx)*u,by=p.sy+(p.ty-p.sy)*u,r=p.rad*Math.sin(u*Math.PI),an=p.a+u*14;p.x=bx+p.nx*Math.cos(an)*r;p.y=by+p.ny*Math.cos(an)*r+Math.sin(an)*r*.4;p.rot+=dt*8;if(u>=1)p.life=0}
     else if(p.type==='leaf'){if(!p.gr){p.x+=(p.vx+Math.sin(now*3+p.ph)*30*S)*dt;p.y+=p.vy*dt;p.rot+=dt*2;if(p.y>=GY+p.off){p.gr=true;p.life=Math.min(p.life,3)}}}
     else{if(p.ele&&waterHit(p)){p.life=0}
-      const g=p.type==='drop'||p.type==='spark'?700*S:p.type==='heart'?-10:p.type==='fire'?-160*S:0;p.vy+=g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.type==='smoke')p.sz+=dt*8*S;if(p.type==='drop'&&p.y>GY+6*S)p.life=0}
+      const g=p.type==='drop'||p.type==='spark'?700*S:p.type==='heart'?-10:p.type==='fire'?-160*S:0;p.vy+=g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.type==='smoke')p.sz+=dt*8*S;if(p.type==='drop'&&p.y>GY+6*S&&!p.gnd)p.life=0}
     if(p.life<=0)parts.splice(i,1)}
 }
 function drawParts(){
@@ -965,6 +965,7 @@ function drawParts(){
   for(const p of parts){const a=clamp(p.life/p.max,0,1);
     if(p.type==='rain'){ctx.globalAlpha=.85;ctx.strokeStyle=p.col;ctx.lineWidth=2.2*S;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-1.5*S,p.y-12*S);ctx.stroke()}
     else if(p.type==='drop'||p.type==='spark'){ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,7);ctx.fill()}
+    else if(p.type==='ring'){ctx.globalAlpha=a;ctx.strokeStyle=p.col;ctx.lineWidth=4.5*S;ctx.beginPath();ctx.ellipse(p.x,p.y,p.sz*(1+(1-a)*1.8),p.sz*.45*(1+(1-a)*1.8),0,0,7);ctx.stroke()}
     else if(p.type==='smoke'){ctx.globalAlpha=a*.6;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,7);ctx.fill()}
     else if(p.type==='petal'){ctx.globalAlpha=1;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;ctx.beginPath();ctx.ellipse(0,0,p.sz,p.sz*.45,0,0,7);ctx.fill();ctx.restore()}
     else if(p.type==='ray'){ctx.globalAlpha=Math.min(1,a*2);ctx.strokeStyle=p.col;ctx.lineWidth=p.sz;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.05,p.y-p.vy*.05);ctx.stroke()}
@@ -1464,7 +1465,10 @@ cv.addEventListener('pointerdown',e=>{
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(ev.on){evTap(e.clientX,e.clientY);return}
   const x=e.clientX,y=e.clientY,h=hitTest(x,y);
-  if(!h&&y>GY+30*S&&!fishing){grassTaps=grassTaps.filter(q=>now-q.t<1.5&&Math.hypot(q.x-x,q.y-y)<70*S);grassTaps.push({t:now,x,y});
+  if(!h&&y>GY+4*S&&!fishing){grassTaps=grassTaps.filter(q=>now-q.t<2.2&&Math.hypot(q.x-x,q.y-y)<140*S);grassTaps.push({t:now,x,y});
+    const n=grassTaps.length;parts.push({x,y,vx:0,vy:0,life:.7,max:.7,type:'ring',col:'#ffffff',sz:(10+n*7)*S});
+    for(let i=0;i<n*2;i++)parts.push({x,y,vx:rr(-60,60)*S,vy:rr(-160,-60)*S,life:.5,max:.5,type:'drop',col:'#9fd4ff',sz:rr(2,3.5)*S,gnd:true});
+    if(n===2)tone(700,900,.08,'sine',.08);
     if(grassTaps.length>=3){grassTaps=[];const w=newWalker('dwarf',x);w.y=y+w.H/2;startFishing(w);return}}
   strokes.set(e.pointerId,h?{pend:h,x,y}:newLine(x,y));
 },{passive:false});
