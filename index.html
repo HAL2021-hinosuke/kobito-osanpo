@@ -28,7 +28,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:blo
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #fish{position:fixed;inset:0;z-index:5;background:#1d5572;touch-action:none;-webkit-user-select:none;user-select:none}
-#fish[hidden],#fcard[hidden],#flist[hidden],#fend[hidden]{display:none}
+#fish[hidden],#fcard[hidden],#flist[hidden],#fquit[hidden],#fend[hidden]{display:none}
 #f3,#f2{position:absolute;left:0;top:0;width:100%;height:100%}
 #f2{pointer-events:none}
 .fhud{position:absolute;font-family:"Yusei Magic","Hiragino Maru Gothic ProN",sans-serif;color:#3a3a46}
@@ -47,10 +47,12 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:blo
 #fnew{position:absolute;right:-10px;top:-18px;background:#e0503a;color:#fff;border-radius:16px;padding:4px 12px;font-size:20px;transform:rotate(8deg)}
 .fbtn{margin-top:12px;font:24px "Yusei Magic","Hiragino Maru Gothic ProN",sans-serif;background:#5fb4ff;color:#fff;border:3px solid #3a3a46;border-radius:20px;padding:10px 26px}
 #fgo{transition:opacity .3s}#fgo.wait{opacity:.15}
-#flist,#fend{inset:0;background:rgba(30,40,60,.55);display:flex;align-items:center;justify-content:center}
-#flist .in,#fend .in{background:#fffdf5;border:4px solid #3a3a46;border-radius:26px;padding:16px 20px;width:min(760px,92%);max-height:86%;overflow:auto;text-align:center}
+#flist,#fquit,#fend{inset:0;background:rgba(30,40,60,.55);display:flex;align-items:center;justify-content:center}
+#flist .in,#fquit .in,#fend .in{background:#fffdf5;border:4px solid #3a3a46;border-radius:26px;padding:16px 20px;width:min(760px,92%);max-height:86%;overflow:auto;text-align:center}
 #flist .in,#fend .in{touch-action:pan-y;-webkit-overflow-scrolling:touch}
-#flist h2,#fend h2{margin:4px 0 10px;font-size:32px}
+#fqb{right:14px;top:74px;font:20px "Yusei Magic","Hiragino Maru Gothic ProN",sans-serif;background:rgba(255,253,245,.92);border:3px solid #3a3a46;border-radius:18px;padding:8px 16px;color:#3a3a46}
+#fquit .in{width:min(480px,90%)}#fquit p{font-size:20px;margin:0;color:#777}#fquit .fbtn{margin:16px 8px 6px}#fqyes{background:#e0705a}
+#flist h2,#fquit h2,#fend h2{margin:4px 0 10px;font-size:32px}
 #fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .fz{border:2px solid #cfc8b4;border-radius:14px;padding:6px;background:#fff}#fgrid .th{display:block;width:100%;height:84px;object-fit:contain}#fgrid .no .th{filter:brightness(0);opacity:.72}
 #fgrid .fz canvas{position:static;display:block;width:100%;height:auto;inset:auto;touch-action:auto}.fz p{margin:2px 0;font-size:20px}.fz small{font-size:14px;color:#777}.fz.no{background:#eeeae0}
@@ -64,12 +66,13 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:blo
 <button id="snd" aria-label="おと オン・オフ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wv" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="mx" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
 <div id="fish" hidden><canvas id="f3"></canvas><canvas id="f2"></canvas>
 <div id="ftime" class="fhud">のこり <b id="ftv">60</b> びょう<div id="fbarw"><div id="fbar"></div></div></div>
-<div id="fcnt" class="fhud">0ぴき</div><button id="fzk" class="fhud">ずかん</button>
+<div id="fcnt" class="fhud">0ぴき</div><button id="fzk" class="fhud">ずかん</button><button id="fqb" class="fhud">おわる</button>
 <div id="fmsg" class="fhud"></div>
 <div id="fcard" class="fhud" hidden><div id="fnew">はじめて！</div><p class="t">つれた！</p><p id="fname"></p><p id="fnote"></p>
 <table><tr><td>すんでいる ところ</td><td id="fhab"></td></tr><tr><td>おおきさ</td><td id="fsize"></td></tr><tr><td>おもさ</td><td id="fwt"></td></tr></table>
 <button id="fgo" class="fbtn">つりを つづける（＋10びょう）</button></div>
 <div id="flist" class="fhud" hidden><div class="in"><h2>つれた さかな ずかん</h2><div id="fgrid"></div><p style="font-size:13px;color:#888;margin:10px 0 0">3Dモデル：ffish.asia（CC0）をもとに加工</p><button id="fclose" class="fbtn">とじる</button></div></div>
+<div id="fquit" class="fhud" hidden><div class="in"><h2>つりを おわる？</h2><p>じかんは とまっているよ</p><button id="fqno" class="fbtn">つづける</button> <button id="fqyes" class="fbtn">おわる</button></div></div>
 <div id="fend" class="fhud" hidden><div class="in"><h2>じかん おしまい！</h2><p id="fendp"></p><ul id="fendl"></ul><button id="fback" class="fbtn">おさんぽに もどる</button></div></div>
 </div><div id="fwipe"></div><div id="fwtxt"></div>
 <div id="nm" hidden><form id="nmf"><p class="t">ヒーローが よびかける なまえ</p><p class="s">おうちの人用：このiPadの中だけに保存されます（例：○○くん）。あとで変えるときは、右上の音のボタンを長押ししてください。</p><input id="nmi" maxlength="12" autocomplete="off" placeholder="よびかた"><div><button type="submit">けってい</button><button type="button" id="nmskip">なまえなしで</button></div></form></div>
@@ -1766,7 +1769,7 @@ function fishFrame(dt){
   // 魚をさそう
   if(F.state==='wait'&&F.bait&&!F.owner){F.engT-=dt;if(F.engT<=0){F.engT=.8;let best=null,bd=1e9;for(const f of F.fish){if(f.st!=='wander'||f.cool>0)continue;const d=f.g.position.distanceTo(F.bait);if(d<bd){bd=d;best=f}}if(best&&bd<9&&R()<.45){best.st='approach';F.owner=best}}}
   // 魚
-  for(const f of F.fish){if(f.st==='show')continue;
+  for(const f of F.fish){if(f.st==='show'||F.state==='list'||F.state==='quit')continue;
     f.cool=Math.max(0,f.cool-dt);const P=f.g.position;let tgt=null,spd=f.spd,amp=.08,freq=7;
     if(f.st==='wander'){if(!f.tgt||P.distanceTo(f.tgt)<.4)f.tgt=new T.Vector3(rr(-8,8),rr(-2.3,-.9),rr(-10,-1));tgt=f.tgt}
     else if(f.st==='approach'){if(!F.bait){f.st='wander'}else{const dir=new T.Vector3().subVectors(P,F.bait).setY(0).normalize();tgt=F.bait.clone().addScaledVector(dir,.45*f.g.scale.x);spd=1.5;if(P.distanceTo(tgt)<.15){f.st='nibble';f.nt=rr(1.4,3);f.nk=.3}}}
@@ -1814,7 +1817,7 @@ function catchFish(f){
 }
 function closeCard(){if(!F||F.state!=='card')return;$('fcard').hidden=true;const f=F.show;if(f){F.cam.remove(f.g);disposeObj(f.g);F.fish.splice(F.fish.indexOf(f),1);F.show=null}spawnFishF(false);F.state='idle';fmsg('みずを タップして うきを なげよう！',2.5)}
 function disposeObj(o){o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material&&!n.material.map)n.material.dispose()})}
-function endTrip(){if(F.state==='end')return;F.state='end';fmsg('',0);$('fcard').hidden=true;$('flist').hidden=true;SFX.timeup();
+function endTrip(){if(F.state==='end')return;$('fend').querySelector('h2').textContent=F.time>0?'つり おしまい！':'じかん おしまい！';F.state='end';fmsg('',0);$('fcard').hidden=true;$('flist').hidden=true;SFX.timeup();
   $('fendp').textContent=F.trip.length?'きょうは '+F.trip.length+'ぴき つれたよ！':'きょうは つれなかったね。また こんど！';
   const ul=$('fendl');ul.textContent='';for(const c of F.trip){const li=document.createElement('li');li.textContent=c.name+'　'+c.L.toFixed(1)+' cm';ul.appendChild(li)}
   F.endT=6;$('fend').hidden=false;}
@@ -1825,7 +1828,7 @@ function endFishing(){
     try{F.sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&!Object.values(texCache).includes(o.material.map))o.material.map.dispose();o.material.dispose()}});if(F.sc.background&&F.sc.background.dispose)F.sc.background.dispose();F.r.renderLists.dispose()}catch(e){}
     for(const k in FM)delete FM[k];
     for(const k in texCache){try{texCache[k].dispose()}catch(e){}delete texCache[k]}
-    F=null;$('fish').hidden=true;$('fend').hidden=true;$('fcard').hidden=true;$('flist').hidden=true;
+    F=null;$('fish').hidden=true;$('fquit').hidden=true;$('fend').hidden=true;$('fcard').hidden=true;$('flist').hidden=true;
     fishing=false;spawnFisherBack(n);
     wp.style.transition='width .8s ease-out,height .8s ease-out';void wp.offsetWidth;wp.style.width=wp.style.height='0px';setTimeout(()=>{wp.style.display='none'},850);
   },350);
@@ -1840,9 +1843,12 @@ function openList(){if(!F)return;if(!window.KTH){loadJS('fish/thumbs.js',()=>{wi
     const p=document.createElement('p');p.textContent=rec?sp.name:'？？？';d.appendChild(p);const s=document.createElement('small');s.textContent=rec?rec.n+'ぴき・さいこう '+rec.best.toFixed(1)+'cm':(sp.spot==='sea'?'うみに いるよ':sp.spot==='river'?'かわに いるよ':'いけに いるよ');d.appendChild(s);gd.appendChild(d)}
   $('flist').hidden=false}
 function closeList(){$('flist').hidden=true;if(F&&F.state==='list')F.state=F.prev||'idle'}
-$('fish').addEventListener('pointerdown',e=>{if(e.target.closest('button,#fcard,#flist,#fend'))return;e.preventDefault();fishTap(e.clientX,e.clientY)},{passive:false});
+$('fish').addEventListener('pointerdown',e=>{if(e.target.closest('button,#fcard,#flist,#fquit,#fend'))return;e.preventDefault();fishTap(e.clientX,e.clientY)},{passive:false});
 $('fgo').addEventListener('click',()=>{if(F&&F.cardOK)closeCard()});
-$('fish').addEventListener('pointerdown',()=>{if(F&&F.state==='card'&&!F.cardOK)F.quiet=0},true);$('fzk').addEventListener('click',openList);$('fclose').addEventListener('click',closeList);$('fback').addEventListener('click',endFishing);
+$('fish').addEventListener('pointerdown',()=>{if(F&&F.state==='card'&&!F.cardOK)F.quiet=0},true);$('fzk').addEventListener('click',openList);$('fclose').addEventListener('click',closeList);
+$('fqb').addEventListener('click',()=>{if(!F||F.state==='end'||F.state==='list'||F.state==='quit')return;F.prev=F.state;F.state='quit';$('fquit').hidden=false;SFX.pop()});
+$('fqno').addEventListener('click',()=>{$('fquit').hidden=true;if(F&&F.state==='quit')F.state=F.prev||'idle'});
+$('fqyes').addEventListener('click',()=>{$('fquit').hidden=true;if(!F||F.state!=='quit')return;F.state=F.prev||'idle';if(F.state==='card')closeCard();endTrip()});$('fback').addEventListener('click',endFishing);
 
 let fErr=0;
 /* ---------- ループ ---------- */
