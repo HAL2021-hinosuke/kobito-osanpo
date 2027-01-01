@@ -42,6 +42,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:blo
 #fmsg{left:50%;top:22%;transform:translateX(-50%);background:rgba(255,253,245,.92);border:3px solid #3a3a46;border-radius:22px;padding:10px 22px;font-size:26px;white-space:nowrap;transition:opacity .3s;opacity:0;pointer-events:none}
 #fcard{left:50%;bottom:4%;transform:translateX(-50%);width:min(560px,90%);background:rgba(255,253,245,.95);border:4px solid #3a3a46;border-radius:26px;padding:14px 22px 18px;text-align:center;font-size:22px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
 #fcard .t{font-size:26px;margin:0;color:#e05a3a}#fname{font-size:44px;margin:4px 0 8px}
+#fnote{margin:-6px 0 8px;font-size:19px;color:#777}#fnote:empty{display:none}
 #fcard table{margin:0 auto;border-collapse:collapse;font-size:22px}#fcard td{padding:3px 10px;text-align:left}#fcard td:first-child{color:#777}
 #fnew{position:absolute;right:-10px;top:-18px;background:#e0503a;color:#fff;border-radius:16px;padding:4px 12px;font-size:20px;transform:rotate(8deg)}
 .fbtn{margin-top:12px;font:24px "Yusei Magic","Hiragino Maru Gothic ProN",sans-serif;background:#5fb4ff;color:#fff;border:3px solid #3a3a46;border-radius:20px;padding:10px 26px}
@@ -65,7 +66,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:blo
 <div id="ftime" class="fhud">のこり <b id="ftv">60</b> びょう<div id="fbarw"><div id="fbar"></div></div></div>
 <div id="fcnt" class="fhud">0ぴき</div><button id="fzk" class="fhud">ずかん</button>
 <div id="fmsg" class="fhud"></div>
-<div id="fcard" class="fhud" hidden><div id="fnew">はじめて！</div><p class="t">つれた！</p><p id="fname"></p>
+<div id="fcard" class="fhud" hidden><div id="fnew">はじめて！</div><p class="t">つれた！</p><p id="fname"></p><p id="fnote"></p>
 <table><tr><td>すんでいる ところ</td><td id="fhab"></td></tr><tr><td>おおきさ</td><td id="fsize"></td></tr><tr><td>おもさ</td><td id="fwt"></td></tr></table>
 <button id="fgo" class="fbtn">つりを つづける（＋10びょう）</button></div>
 <div id="flist" class="fhud" hidden><div class="in"><h2>つれた さかな ずかん</h2><div id="fgrid"></div><p style="font-size:13px;color:#888;margin:10px 0 0">3Dモデル：ffish.asia（CC0）をもとに加工</p><button id="fclose" class="fbtn">とじる</button></div></div>
@@ -1504,7 +1505,8 @@ const FISH=[
   {id:'kawahagi',name:'カワハギ',spot:'sea',hab:'うみ（いわば・もば）',L:[12,25],a:.025,b:{h:.52,t:.3,fork:0},col:{back:'#847a58',mid:'#b0a77f',belly:'#e2decb',fin:'#a09a70'},pat:'spots'},
   {id:'haze',name:'マハゼ',spot:'sea',hab:'うみ（かわぐち・ひがた）',L:[8,22],a:.011,b:{h:.2,t:.78,fork:0},col:{back:'#968868',mid:'#c6b68f',belly:'#f1e9da',fin:'#b8a880'},pat:'blotch'},
   {id:'ayu',name:'アユ',spot:'river',hab:'かわ（きれいな ながれ）',L:[12,25],a:.009,b:{h:.2,t:.5,fork:.8},col:{back:'#677850',mid:'#c6c7a0',belly:'#f5f1e2',fin:'#d8c880'},pat:'yellowspot'},
-  {id:'yamame',name:'ヤマメと アマゴの こ',spot:'river',hab:'かわ（つめたい じょうりゅう）',L:[15,30],a:.011,b:{h:.27,t:.45,fork:.4},col:{back:'#58603a',mid:'#c8b898',belly:'#f4eee0',fin:'#a08050'},pat:'bars'},
+  {id:'yamame',name:'ヤマゴ',note:'ヤマメと アマゴの こども',spot:'river',hab:'かわ（つめたい じょうりゅう）',L:[15,30],a:.011,b:{h:.27,t:.45,fork:.4},col:{back:'#58603a',mid:'#c8b898',belly:'#f4eee0',fin:'#a08050'},pat:'bars'},
+  {id:'nijimasu',name:'ニジマス',spot:'river',hab:'かわ・みずうみ（つめたい みず）',L:[20,50],a:.012,b:{h:.25,t:.5,fork:.3},col:{back:'#586847',mid:'#bfa8b0',belly:'#f1ede9',fin:'#a09078'},pat:'rainbow'},
   {id:'iwana',name:'イワナ',spot:'river',hab:'かわ（やまおくの けいりゅう）',L:[18,40],a:.011,b:{h:.22,t:.55,fork:.2},col:{back:'#48503e',mid:'#86886e',belly:'#f1d8b0',fin:'#b0885a'},pat:'whitespots'},
   {id:'oikawa',name:'オイカワ',spot:'river',hab:'かわ（なかほどの ながれ）',L:[8,15],a:.01,b:{h:.25,t:.4,fork:.8},col:{back:'#587080',mid:'#a9c1c9',belly:'#f5f1ed',fin:'#e08070'},pat:'bars'},
   {id:'koi',name:'コイ',spot:'pond',hab:'いけ・ゆっくり ながれる かわ',L:[30,80],a:.016,b:{h:.3,t:.55,fork:.4},col:{back:'#584e2f',mid:'#a88a40',belly:'#e9d9a2',fin:'#8a7040'},pat:'scale'},
@@ -1806,7 +1808,7 @@ function catchFish(f){
   const L=f.L,w0g=f.sp.a*L*L*L,wt=w0g<10?Math.max(.1,Math.round(w0g*10)/10):Math.round(w0g),isNew=!fishBook[f.sp.id];
   const rec=fishBook[f.sp.id]||{n:0,best:0};rec.n++;rec.best=Math.max(rec.best,L);fishBook[f.sp.id]=rec;saveBook();
   F.trip.push({name:f.sp.name,L,wt});F.time+=10;F.plusT=1.5;
-  $('fnew').style.display=isNew?'block':'none';$('fname').textContent=f.sp.name;$('fhab').textContent=f.sp.hab;$('fsize').textContent=L.toFixed(1)+' cm';$('fwt').textContent=wt>=1000?(wt/1000).toFixed(2)+' kg':wt+' g';
+  $('fnew').style.display=isNew?'block':'none';$('fname').textContent=f.sp.name;$('fnote').textContent=f.sp.note||'';$('fhab').textContent=f.sp.hab;$('fsize').textContent=L.toFixed(1)+' cm';$('fwt').textContent=wt>=1000?(wt/1000).toFixed(2)+' kg':wt+' g';
   F.cardT=0;F.quiet=0;F.cardOK=false;$('fgo').classList.add('wait');
   $('fcard').hidden=false;SFX.catchF();speak(f.sp.name+'　つれた',1.1);splashAt(new T.Vector3(f.g.position.x,0,0),12);
 }
