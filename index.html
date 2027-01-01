@@ -1464,6 +1464,8 @@ cv.addEventListener('pointerdown',e=>{
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(ev.on){evTap(e.clientX,e.clientY);return}
   const x=e.clientX,y=e.clientY,h=hitTest(x,y);
+  if(!h&&y>GY+30*S&&!fishing){grassTaps=grassTaps.filter(q=>now-q.t<1.5&&Math.hypot(q.x-x,q.y-y)<70*S);grassTaps.push({t:now,x,y});
+    if(grassTaps.length>=3){grassTaps=[];const w=newWalker('dwarf',x);w.y=y+w.H/2;startFishing(w);return}}
   strokes.set(e.pointerId,h?{pend:h,x,y}:newLine(x,y));
 },{passive:false});
 cv.addEventListener('pointermove',e=>{
@@ -1507,7 +1509,7 @@ const SPOTS={
   sea:{name:'うみの ていぼう',water:0x2f7fa0,deep:0x1d5572,op:.6,floor:['#c9b892','#b3a27a','#ddd0aa'],sky:['#79b6e6','#dcf0fc'],far:'island',front:'#a8a8a0'},
   river:{name:'やまの かわ',water:0x4f9a88,deep:0x2c6656,op:.48,floor:['#8e8e7c','#6f6f60','#b2b09c'],sky:['#8cc2e6','#e4f4f8'],far:'forest',front:'#7d7a70'},
   pond:{name:'もりの いけ',water:0x5b7f48,deep:0x33502a,op:.68,floor:['#62603f','#4c4a30','#7e7a54'],sky:['#9ccbe6','#eef6ee'],far:'trees',front:'#9a7a52'}};
-let fishing=false,F=null,fisherT=40,FR=null;
+let fishing=false,F=null,fisherT=40,FR=null,grassTaps=[];
 let fishBook={};try{fishBook=JSON.parse(localStorage.getItem('kobito_fish')||'{}')||{}}catch(e){fishBook={}}
 function saveBook(){try{localStorage.setItem('kobito_fish',JSON.stringify(fishBook))}catch(e){}}
 function loadThree(cb){if(window.THREE)return cb(true);const s=document.createElement('script');s.src='three.min.js';s.onload=()=>cb(!!window.THREE);s.onerror=()=>cb(false);document.head.appendChild(s)}
