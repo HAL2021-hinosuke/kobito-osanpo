@@ -1606,7 +1606,7 @@ const FISH=[
   {id:'aomeeso',name:'アオメエソ',spot:'deep',hab:'しんかい（150〜450メートル）',L:[8,17],a:0.008,note:'「メヒカリ」とも よばれるよ',b:{h:.3,t:.6,fork:0},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
   {id:'yoroizame',name:'ヨロイザメ',spot:'deep',hab:'しんかい（200〜600メートル）',L:[60,140],a:0.0055,rare:.6,b:{h:.3,t:.6,fork:0},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
   {id:'gusoku',name:'オオグソクムシ',spot:'deep',hab:'しんかいの そこ',L:[7,12],a:0.033,b:{h:.3,t:.6,fork:0},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
-  {id:'chochin',name:'チョウチンアンコウ',spot:'deep',hab:'しんかい（200〜800メートル）',L:[20,50],a:.03,rare:.6,glow:[.398,.26,0],tall:.74,b:{h:.5,t:.8,fork:0},col:{back:'#3a3038',mid:'#54464c',belly:'#6a5a5e',fin:'#4a3c42'},pat:'mottle'},
+  {id:'chochin',name:'チョウチンアンコウ',spot:'deep',hab:'しんかい（200〜800メートル）',L:[20,50],a:.03,rare:.6,glow:[.385,.29,-.03],tall:.7,b:{h:.5,t:.8,fork:0},col:{back:'#3a3038',mid:'#54464c',belly:'#6a5a5e',fin:'#4a3c42'},pat:'mottle'},
   {id:'madako',name:'マダコ',spot:'sea',hab:'うみ（いわの すきま）',L:[30,60],a:0.012,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
   {id:'iidako',name:'イイダコ',spot:'sea',hab:'うみ（すなと どろの そこ）',L:[12,25],a:0.012,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
   {id:'surume',name:'スルメイカ',spot:'sea',hab:'うみ（ひろい うみ）',L:[20,40],a:0.006,b:{h:.25,t:.5,fork:.4},col:{back:'#555a50',mid:'#a8a898',belly:'#eeeade',fin:'#8a8570'},pat:'none'},
@@ -1777,6 +1777,7 @@ function makeScan(sp,L){
   mat.customProgramCacheKey=()=>'scan'+typ+(typ>=5?wg:'');
   if(typ===6){mat.transparent=true;const bc=mat.onBeforeCompile;mat.onBeforeCompile=s=>{bc(s);s.vertexShader='varying float vW;\n'+s.vertexShader.replace('#include <begin_vertex>','vW=abs(position.z);\n#include <begin_vertex>');s.fragmentShader='varying float vW;\n'+s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nif(vW>.085)gl_FragColor.a=.5;')}}
   if(typ===5){mat.specular.setHex(0);mat.color.setScalar(sp.id==='monshiro'?.82:1.05)}
+  if(sp.id==='nanahoshi'){mat.specular.setHex(0x484848);mat.shininess=70}
   if(sp.id==='tamamushi'){mat.specular.setHex(0x5a8a70);mat.shininess=60}
   const grp=new T.Group();grp.add(new T.Mesh(scanGeo(m),mat));
   if(sp.glow&&sp.mv){if(!texCache.glowG)texCache.glowG=paint(128,128,(g,w,h)=>{const q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(255,255,225,1)');q.addColorStop(.16,'rgba(225,255,110,.8)');q.addColorStop(.45,'rgba(170,240,40,.25)');q.addColorStop(1,'rgba(130,220,20,0)');g.fillStyle=q;g.fillRect(0,0,w,h)});}
@@ -2057,11 +2058,11 @@ const BUGS=[
   {id:'monshiro',name:'モンシロチョウ',spot:'grass',mv:'flutter',ws:1,hab:'はたけや くさはら',L:[3.5,4.5]},
   {id:'kamakiri',name:'オオカマキリ',spot:'grass',mv:'leaf',side:1,hab:'はやしの ちかくの くさむら',L:[7,9.5]},
   {id:'batta',name:'トノサマバッタ',spot:'grass',mv:'hop',side:1,hab:'かわらなどの ひろい くさはら',L:[4,6.5]},
-  {id:'nanahoshi',name:'ナナホシテントウ',spot:'grass',mv:'leaf',hab:'くさはらや はたけ',L:[.6,.85]},
+  {id:'nanahoshi',name:'ナナホシテントウ',tall:.74,spot:'grass',mv:'leaf',hab:'くさはらや はたけ',L:[.6,.85]},
   {id:'oniyanma',name:'オニヤンマ',spot:'mizube',mv:'dart',hab:'はやしの ちかくの おがわ',L:[9,11]},
   {id:'gengoro',name:'ゲンゴロウ',spot:'mizube',mv:'swim',hab:'みずくさの ある いけや たんぼ',L:[3.4,4.2]},
   {id:'tagame',name:'タガメ',spot:'mizube',mv:'swim',slow:1,hab:'みずの きれいな いけや たんぼ',L:[5,6.5],rare:.6},
-  {id:'hotaru',name:'ゲンジボタル',spot:'mizube',mv:'glow',glow:[-.435,-.06,0],hab:'カワニナの いる きれいな かわ',L:[1.2,1.5]},
+  {id:'hotaru',name:'ゲンジボタル',spot:'mizube',mv:'glow',glow:[-.425,-.03,0],hab:'カワニナの いる きれいな かわ',L:[1.2,1.5]},
 ];
 const BINFO={
 kabuto:['オスには りっぱな つのが ある。メスには つのが ない。','きの しる（じゅえき）','つのを あいての からだの したに いれて、ポーンと なげとばすよ。ようちゅうは おちばの つちの なかで おおきく なるんだ。'],
@@ -2092,7 +2093,7 @@ const BUGID={};for(const b of BUGS)BUGID[b.id]=1;
 function setMode(m){MODE=m;const b=m==='bug',q=(s,t)=>{const e=document.querySelector(s);if(e)e.textContent=t};
   q('#fsb',b?'ばしょを かえる':'つりばを かえる');q('#fcard .t',b?'つかまえた！':'つれた！');q('#fgo',b?'むしとりを つづける（＋10びょう）':'つりを つづける（＋10びょう）');
   q('#flist h2',b?'むしずかん':'つれた さかな ずかん');q('#fspot h2',b?'どこで つかまえる？':'どこで つる？');q('#fquit h2',b?'むしとりを おわる？':'つりを おわる？');
-  q('#fcred',b?'3Dモデル：ffish.asia / floraZia.com（CC0）をもとに加工、一部は自作':'3Dモデル：ffish.asia（CC0）をもとに加工、一部は自作');
+  q('#fcred',b?'3Dモデル：ffish.asia / floraZia.com（CC0）をもとに加工。ゲンジボタルの形は Xiao Yang「Firefly」（sketchfab.com/xyang、CC BY 4.0）を加工':'3Dモデル：ffish.asia（CC0）をもとに加工');
   $('fwt').parentNode.style.display=b?'none':'';$('fwipe').style.background=b?'#4f8a3f':'#2f7fa0'}
 /* 入口：草むらや 木を 3回 */
 let grassT=[];
