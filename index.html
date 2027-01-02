@@ -1756,8 +1756,8 @@ function loadFM(id,cb){if(FM[id])return cb();if(FMQ[id]){FMQ[id].push(cb);return
   e.onload=()=>{const m=FM[id];if(!m)return fin();const im=new Image();im.onload=()=>{m.img=im;fin()};im.onerror=()=>{delete FM[id];fin()};im.src='data:image/jpeg;base64,'+m.raw.j;m.raw.j=null};
   document.head.appendChild(e)}
 function b64(s){const b=atob(s),n=b.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(i);return a.buffer}
-function scanGeo(m){const T=THREE;if(!m.p){const q=new Int16Array(b64(m.raw.p));m.p=new Float32Array(q.length);for(let i=0;i<q.length;i++)m.p[i]=q[i]/30000;const u=new Uint16Array(b64(m.raw.u));m.u=new Float32Array(u.length);for(let i=0;i<u.length;i++)m.u[i]=u[i]/65535;m.i=new Uint16Array(b64(m.raw.i));m.raw.p=m.raw.u=m.raw.i=null}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(m.p,3));g.setAttribute('uv',new T.BufferAttribute(m.u,2));g.setIndex(new T.BufferAttribute(m.i,1));
+function scanGeo(m){const T=THREE;if(!m.p){const q=new Int16Array(b64(m.raw.p));m.p=new Float32Array(q.length);for(let i=0;i<q.length;i++)m.p[i]=q[i]/30000;const u=new Uint16Array(b64(m.raw.u));m.u=new Float32Array(u.length);for(let i=0;i<u.length;i++)m.u[i]=u[i]/65535;m.i=new Uint16Array(b64(m.raw.i));if(m.raw.l){const q=b64(m.raw.l),v=new Uint8Array(q);m.l=new Float32Array(v.length);for(let i=0;i<v.length;i++)m.l[i]=v[i]/255}else m.l=new Float32Array(m.p.length/3);m.raw.p=m.raw.u=m.raw.i=m.raw.l=null}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(m.p,3));g.setAttribute('uv',new T.BufferAttribute(m.u,2));g.setIndex(new T.BufferAttribute(m.i,1));if(m.raw.t>1&&m.raw.t<5)g.setAttribute('aL',new T.BufferAttribute(m.l,1));
   if(!m.n){ // つなぎ目が見えないよう、同じ位置の点で法線をならす
     g.computeVertexNormals();const n=g.attributes.normal.array,mp=new Map(),p=m.p;
     for(let i=0;i<p.length;i+=3){const k=p[i].toFixed(5)+','+p[i+1].toFixed(5)+','+p[i+2].toFixed(5),o=mp.get(k);if(o)o.push(i);else mp.set(k,[i])}
@@ -1770,14 +1770,14 @@ function makeScan(sp,L){
   const un={uA:{value:.08},uP:{value:0}};
   const mat=new T.MeshPhongMaterial({map:tx,side:T.DoubleSide,shininess:typ?25:45,specular:sp.id==='funa'||sp.id==='namazu'?0x080808:sp.spot==='deep'?0x10161a:0x2a3034});mat.color.setScalar(1.12);
   const wg=m.raw.w||.05,flap='float w=abs(position.z)-'+wg.toFixed(3)+';if(w>0.){float a=uA*sin(uP)+.18;transformed.z=sign(position.z)*('+wg.toFixed(3)+'+w*cos(a));transformed.y+=w*sin(a);}';
-  const mv=typ>=5?flap:typ===4?'float lg=clamp(abs(position.z)*7.-.9,0.,1.);transformed.x+=uA*.16*lg*sin(uP+(position.z>0.?0.:3.14)+position.x*9.);':typ===0?'float d=max(0.,.45-transformed.x);transformed.z+=uA*sin(uP-d*5.)*d*d;':
+  const mv=typ>=5?flap:typ===4?'transformed.x+=uA*.16*aL*sin(uP+(position.z>0.?0.:3.14)+position.x*9.);':typ===0?'float d=max(0.,.45-transformed.x);transformed.z+=uA*sin(uP-d*5.)*d*d;':
     typ===1?'float d=max(0.,.12-transformed.x);float q=sign(transformed.z)*.9+transformed.z*9.;transformed.y+=uA*sin(uP*.6-d*8.+q)*d*.9;transformed.z*=1.+uA*1.6*sin(uP*.6)*d;transformed.x-=uA*.35*sin(uP*.6)*d;':
-    'float d=max(0.,.1-transformed.x);transformed.y+=uA*sin(uP*.8-d*4.)*d*.5;float lg=clamp(-transformed.y*12.,0.,1.);transformed.x+=uA*.12*lg*sin(uP+transformed.x*40.);';
-  mat.onBeforeCompile=s=>{s.uniforms.uA=un.uA;s.uniforms.uP=un.uP;s.vertexShader='uniform float uA;uniform float uP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+mv)};
+    'float d=max(0.,.1-transformed.x);transformed.y+=uA*sin(uP*.8-d*4.)*d*.3;transformed.x+=uA*.12*aL*sin(uP+position.x*6.);';
+  mat.onBeforeCompile=s=>{s.uniforms.uA=un.uA;s.uniforms.uP=un.uP;s.vertexShader='uniform float uA;uniform float uP;'+(typ>1&&typ<5?'attribute float aL;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+mv)};
   mat.customProgramCacheKey=()=>'scan'+typ+(typ>=5?wg:'');
   if(typ===6){mat.transparent=true;const bc=mat.onBeforeCompile;mat.onBeforeCompile=s=>{bc(s);s.vertexShader='varying float vW;\n'+s.vertexShader.replace('#include <begin_vertex>','vW=abs(position.z);\n#include <begin_vertex>');s.fragmentShader='varying float vW;\n'+s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nif(vW>.085)gl_FragColor.a=.5;')}}
   if(typ===5){mat.specular.setHex(0);mat.color.setScalar(sp.id==='monshiro'?.82:1.05)}
-  if(sp.id==='nanahoshi'){mat.specular.setHex(0x484848);mat.shininess=70}
+  if(sp.id==='nanahoshi'){mat.specular.setHex(0x343434);mat.shininess=38}
   if(sp.id==='tamamushi'){mat.specular.setHex(0x5a8a70);mat.shininess=60}
   const grp=new T.Group();grp.add(new T.Mesh(scanGeo(m),mat));
   if(sp.glow&&sp.mv){if(!texCache.glowG)texCache.glowG=paint(128,128,(g,w,h)=>{const q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(255,255,225,1)');q.addColorStop(.16,'rgba(225,255,110,.8)');q.addColorStop(.45,'rgba(170,240,40,.25)');q.addColorStop(1,'rgba(130,220,20,0)');g.fillStyle=q;g.fillRect(0,0,w,h)});}
@@ -2205,7 +2205,7 @@ function bugFrame(dt){
     if(mv==='trunk'||mv==='leaf'){ // のんびり あるく
       const p=f.p;f.wait-=dt;let w=0;if(f.wait<=0){w=mv==='trunk'?.17:.13;if(f.wait<-rr(1.5,3.5)){f.wait=rr(.8,3);f.hd+=rr(-.7,.7)}}
       if(w){f.a+=Math.sin(f.hd)*w*dt/(p.t==='trunk'?p.r:1);f.b+=Math.cos(f.hd)*w*dt;const ca=(p.a0+p.a1)/2,cb=(p.b0+p.b1)/2;if(f.a<p.a0||f.a>p.a1||f.b<p.b0||f.b>p.b1){f.a=clamp(f.a,p.a0,p.a1);f.b=clamp(f.b,p.b0,p.b1);f.hd=Math.atan2(ca-f.a,cb-f.b)+rr(-.5,.5)}}
-      f.sm=f.sm==null?f.hd:f.sm+Math.atan2(Math.sin(f.hd-f.sm),Math.cos(f.hd-f.sm))*Math.min(1,dt*2.5);const h=f.hd;f.hd=f.sm;bugPose(f);f.hd=h;bendFish(f,w?.16:.03,w?11:3,dt)}
+      f.sm=f.sm==null?f.hd:f.sm+Math.atan2(Math.sin(f.hd-f.sm),Math.cos(f.hd-f.sm))*Math.min(1,dt*2.5);const h=f.hd;f.hd=f.sm;bugPose(f);f.hd=h;bendFish(f,w?.16:.006,w?11:2,dt)}
     else if(mv==='hop'){if(f.hp){f.hp.t+=dt/f.hp.d;const u=Math.min(1,f.hp.t);P.lerpVectors(f.hp.a,f.hp.b,u);P.y=f.hy*.9+Math.sin(u*Math.PI)*f.hp.h;f.g.rotation.set(0,f.yaw,Math.cos(u*Math.PI)*.5);if(u>=1){f.hp=null;f.nj=rr(1.8,4.5)}}
       else{P.y=f.hy*.9;f.g.rotation.set(0,f.yaw,0);f.nj-=dt;if(f.nj<=0){const b=new T.Vector3(clamp(P.x+rr(-2.4,2.4),-3,3),0,clamp(P.z+rr(-1.3,1.3),-2.6,1));f.yaw=Math.atan2(-(b.z-P.z),b.x-P.x);f.hp={t:0,d:rr(.45,.65),h:rr(.7,1.2),a:P.clone(),b};if(R()<.5)SFX.rustle()}}bendFish(f,.03,4,dt)}
     else if(mv==='swim'){if(!f.tgt||P.distanceTo(f.tgt)<.25){const a=R()*6.3,q=rr(.1,.8);f.tgt=new T.Vector3(Math.cos(a)*4.2*q,.07,-1.4+Math.sin(a)*2.4*q);f.rest=f.sp.slow?rr(1,3):rr(0,.7)}
